@@ -1,4 +1,14 @@
 // Imported from the local portfolio with scripts/import-portfolio.mjs.
+function resumeUrl() {
+    try {
+        const code = localStorage.getItem('portfolio-language')
+        if (['ar', 'fr', 'zh-CN', 'ru', 'de', 'nl', 'es', 'it', 'pt'].includes(code)) {
+            return new URL('/resumes/resume-' + code + '.pdf', location.origin).href
+        }
+    } catch {}
+    return 'portfolio/resume.pdf'
+}
+
 export default [
     {
         "name": "GitHub",
@@ -17,7 +27,7 @@ export default [
     },
     {
         "name": "Résumé",
-        "url": "portfolio/resume.pdf",
+        "url": resumeUrl(),
         "align": "left"
     }
 ]

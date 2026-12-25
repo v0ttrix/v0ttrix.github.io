@@ -1306,11 +1306,11 @@ body .back-btn:active,
     box-shadow: inset 0 0 22px rgba(255, 51, 68, .55), 0 0 12px rgba(255, 51, 68, .65), 0 0 28px rgba(255, 51, 68, .35);
 }
 
-.home-page .cta-buttons a[href="resume.pdf"]:hover {
+.home-page .cta-buttons .resume-link:hover {
     transform: translateY(-2px);
     box-shadow: 0 0 12px rgba(255, 138, 31, .65), 0 0 28px rgba(255, 138, 31, .35);
 }
-.home-page .cta-buttons a[href="resume.pdf"]:active {
+.home-page .cta-buttons .resume-link:active {
     transform: translateY(2px) scale(.98);
 }
 
@@ -1346,6 +1346,11 @@ body .back-btn:active,
 @media (max-width: 600px) {
     .resume-viewer { width: calc(100vw - 20px); height: 94dvh; border-radius: 14px; }
     .resume-viewer-header { gap: 12px; padding: 12px; }
+}
+@media (max-width: 540px) {
+    .resume-viewer-header h2 { flex: 1 0 calc(100% - 48px); }
+    .resume-viewer-close { order: 1; }
+    .resume-viewer-header a { order: 2; }
 }
 @media (prefers-reduced-motion: reduce) { .resume-viewer[open] { animation: none; } }
 
@@ -1609,3 +1614,30 @@ body .experience-grid .experience-card:hover { border-color: var(--accent-cyan);
 
 .service-column { display: flex; flex-direction: column; gap: 30px; min-width: 0; }
 @media (max-width: 768px) { .services-columns { grid-template-columns: 1fr; } }
+
+/* Keep the mobile tab outline clear while retaining swipe and arrow controls. */
+@media (max-width: 1280px) {
+    body .nav-strip .site-navigation { scrollbar-width: thin; scrollbar-color: rgba(255, 138, 31, .65) transparent; padding-block: 6px 10px; -webkit-overflow-scrolling: touch; }
+    body .nav-strip .site-navigation a { flex-shrink: 0; }
+    body .nav-strip .site-navigation::-webkit-scrollbar { display: block; height: 2px; }
+    body .nav-strip .site-navigation::-webkit-scrollbar-track { background: transparent; }
+    body .nav-strip .site-navigation::-webkit-scrollbar-thumb { background: rgba(255, 138, 31, .65); border-radius: 2px; }
+}
+
+/* Give the startup cards room for the same soft shadow as Experience. */
+.startup-slides { gap: 64px; padding: 32px; margin: -32px; scroll-padding-inline: 32px; }
+#my-business .business-intro:not(:hover) { box-shadow: 0 8px 28px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .06); }
+
+.site-header .nav-inner { line-height: 1.6; }
+.site-header .nav-strip .site-navigation a { white-space: nowrap; }
+.language-menu[open] { z-index: 2; }
+html[dir="rtl"] .about-page #contact { text-align: start; }
+html[dir="rtl"] .certificate-details { text-align: start; }
+html[dir="rtl"] .yc-stamp { right: auto; left: 20px; }
+html[dir="rtl"] .startup-wordmark { direction: ltr; }
+
+.site-header .language-menu { font-family: "Segoe UI", sans-serif; }
+.projects-grid > *, .service-collapse summary > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 1280px) {
+    #my-business .startup-slides { padding-inline: 14px; margin-inline: -14px; scroll-padding-inline: 14px; }
+}

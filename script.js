@@ -347,10 +347,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     function highlight() {
         const query = search.value.trim().toLocaleLowerCase();
-        const arabic = document.documentElement.lang !== 'en';
         const locale = document.documentElement.lang === 'ar' ? window.PORTFOLIO_AR : window.PORTFOLIO_LOCALES?.[document.documentElement.lang];
         skills.forEach(({ element, label, source }) => {
-            const name = arabic ? (locale?.[source] || source) : source;
+            const name = locale?.[source] || source;
             const normalized = name.toLocaleLowerCase();
             const exact = !!query && normalized === query;
             element.hidden = !!query && !normalized.includes(query);
@@ -370,13 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     search.addEventListener('input', highlight);
-    let lastLanguage = document.documentElement.lang;
-    new MutationObserver(() => {
-        const language = document.documentElement.lang;
-        if (language === lastLanguage) return;
-        lastLanguage = language;
-        highlight();
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    document.addEventListener('portfolio-language-change', highlight);
     highlight();
 });
 
@@ -403,13 +396,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     function highlightProjects() {
         const query = search.value.trim().toLocaleLowerCase();
-        const arabic = document.documentElement.lang !== 'en';
         const locale = document.documentElement.lang === 'ar' ? window.PORTFOLIO_AR : window.PORTFOLIO_LOCALES?.[document.documentElement.lang];
         cards.forEach(({ element, labels }) => {
             let matches = !query;
             let exactTitle = false;
             labels.forEach(({ source, label, title }) => {
-                const name = arabic ? (locale?.[source.trim()] || source) : source;
+                const name = locale?.[source.trim().replace(/\s+/g, ' ')] || source;
                 const normalized = name.toLocaleLowerCase();
                 const exact = !!query && normalized.trim() === query;
                 if (query && normalized.includes(query)) matches = true;
@@ -433,13 +425,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     search.addEventListener('input', highlightProjects);
-    let lastLanguage = document.documentElement.lang;
-    new MutationObserver(() => {
-        const language = document.documentElement.lang;
-        if (language === lastLanguage) return;
-        lastLanguage = language;
-        highlightProjects();
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    document.addEventListener('portfolio-language-change', highlightProjects);
     highlightProjects();
 });
 
@@ -471,15 +457,20 @@ document.addEventListener('DOMContentLoaded', () => {
 // Open the resume in a modal viewer without leaving the homepage.
 (() => {
     const trigger = document.querySelector('.home-page a[href="resume.pdf"]');
-    if (!trigger || typeof HTMLDialogElement === 'undefined') return;
+    if (!trigger) return;
+    const updateResume = () => {
+        const code = document.documentElement.lang;
+        trigger.href = code === 'en' ? '/resume.pdf' : '/resumes/resume-' + code + '.pdf';
+    };
+    trigger.classList.add('resume-link');
+    document.addEventListener('portfolio-language-change', updateResume);
+    updateResume();
+    if (typeof HTMLDialogElement === 'undefined') return;
     const viewer = document.createElement('dialog');
     viewer.id = 'resume-viewer';
     viewer.className = 'resume-viewer';
     viewer.setAttribute('aria-labelledby', 'resume-viewer-title');
     viewer.innerHTML = '<div class="resume-viewer-header"><h2 id="resume-viewer-title">My r&eacute;sum&eacute;</h2><a class="resume-open" target="_blank" rel="noopener noreferrer">Open PDF</a><a class="resume-download" download>Download</a><button class="resume-viewer-close" type="button" aria-label="Close resume viewer">&times;</button></div><iframe title="Resume PDF"></iframe>';
-    const url = trigger.href;
-    viewer.querySelector('.resume-open').href = url;
-    viewer.querySelector('.resume-download').href = url;
     const frame = viewer.querySelector('iframe');
     const closeButton = viewer.querySelector('button');
     document.body.append(viewer);
@@ -492,7 +483,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (viewer.open) return;
         overflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
-        frame.src = url;
+        viewer.querySelector('.resume-open').href = trigger.href;
+        viewer.querySelector('.resume-download').href = trigger.href;
+        frame.src = trigger.href;
         viewer.showModal();
         closeButton.focus();
     });

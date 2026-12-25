@@ -13,37 +13,33 @@
         if (code === 'en' || code === 'ar') return Promise.resolve();
         if (!loadedLanguages.has(code)) loadedLanguages.set(code, new Promise((resolve, reject) => {
             const script = document.createElement('script');
-            script.src = new URL('locale-' + code + '.js', assetRoot).href;
+            script.src = new URL('locale-' + code + '.js?v=languages-1', assetRoot).href;
             script.onload = resolve;
             script.onerror = () => { loadedLanguages.delete(code); script.remove(); reject(new Error('Language could not be loaded')); };
             document.head.append(script);
         }));
         return loadedLanguages.get(code);
     }
-    function translate(source) {
-        if (language === 'ar') return arabic(source);
-        return window.PORTFOLIO_LOCALES?.[language]?.[normalize(source)] || source;
-    }
     let language = 'en';
-    try { const saved = localStorage.getItem('portfolio-language'); if (supported.includes(saved)) language = saved; } catch {}
-    document.documentElement.lang = language;
-    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+    let preferred = 'en';
+    try {
+        const saved = localStorage.getItem('portfolio-language');
+        if (supported.includes(saved)) preferred = saved;
+    } catch {}
 
-    function arabic(source) {
+    function translate(source) {
+        if (language === 'en') return source;
         const key = normalize(source);
-        if (Object.hasOwn(dictionary, key)) return dictionary[key];
-        if (key.endsWith(' - Abd Ulrahman Mardini')) {
-            return arabic(key.slice(0, -' - Abd Ulrahman Mardini'.length)) + ' - عبد الرحمن مارديني';
-        }
-        if (/^All \d+ projects/.test(key)) return key.replace(/^All (\d+) projects/, 'جميع المشاريع الـ $1');
-        if (key.startsWith('Used in: ')) return 'استُخدمت في: ' + arabic(key.slice(9));
-        if (key.startsWith('Enlarge image: ')) return 'تكبير الصورة: ' + arabic(key.slice(15));
-        if (key.startsWith('Open full-size image: ')) return 'فتح الصورة بالحجم الكامل: ' + arabic(key.slice(22));
-        if (key.includes(': view ')) {
-            const [skill, project] = key.split(': view ');
-            return arabic(skill) + ': استعراض ' + arabic(project);
-        }
-        return key;
+        const entries = language === 'ar' ? dictionary : window.PORTFOLIO_LOCALES[language];
+        if (Object.hasOwn(entries, key)) return entries[key];
+        const title = key.match(/^(.+) - (Abd Ulrahman Mardini|Jaden Mardini)$/);
+        if (title) return translate(title[1]) + ' - ' + (language === 'ar' ? 'عبد الرحمن مارديني' : title[2]);
+        if (key === 'Munitores Technology | My Startup') return 'Munitores Technology | ' + translate('My Startup');
+        const label = key.match(/^(Used in|Enlarge image|Open full-size image): (.+)$/);
+        if (label) return translate(label[1]) + ': ' + translate(label[2]);
+        const skill = key.split(': view ');
+        if (skill.length === 2) return translate(skill[0]) + ' — ' + translate('View project') + ': ' + translate(skill[1]);
+        return source;
     }
 
     function translateText(node) {
@@ -57,7 +53,9 @@
         let result = source;
         if (language !== 'en') {
             const key = normalize(source);
-            const translated = language === 'ar' && key === 'References' && node.parentElement.classList.contains('meta-tag') ? 'المراجع' : translate(key);
+            const translated = key === 'References' && node.parentElement.classList.contains('meta-tag')
+                ? ({ ar: 'المراجع', 'zh-CN': '引用', ru: 'Ссылки', de: 'Referenzen', fr: 'Références', es: 'Referencias', pt: 'Referências', it: 'Riferimenti', nl: 'Referenties' })[language]
+                : translate(key);
             result = source.match(/^\s*/)[0] + translated + source.match(/\s*$/)[0];
         }
         if (node.nodeValue !== result) node.nodeValue = result;
@@ -84,6 +82,7 @@
     const originalTitle = document.title;
     function applyLanguage() {
         observer?.disconnect();
+        const changed = document.documentElement.lang !== language;
         document.documentElement.lang = language;
         document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
         const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -94,6 +93,7 @@
         select?.querySelectorAll('[data-language]').forEach(option => {
             option.setAttribute('aria-pressed', String(option.dataset.language === language));
         });
+        if (changed) document.dispatchEvent(new Event('portfolio-language-change'));
         observer?.observe(document.body, { subtree: true, childList: true, characterData: true });
     }
 
@@ -108,7 +108,7 @@
             if (!supported.includes(selected)) return;
             const request = ++selection;
             select.querySelectorAll('button').forEach(button => button.disabled = true);
-            if (status) status.textContent = 'Loading language...';
+            if (status) status.textContent = translate('Loading language...');
             try {
                 await loadLanguage(selected);
                 if (request !== selection) return;
@@ -116,13 +116,17 @@
                 try { localStorage.setItem('portfolio-language', language); } catch {}
                 applyLanguage();
                 document.querySelector('.language-menu').open = false;
-                if (status) status.textContent = 'Choose your language.';
+                if (status) status.textContent = translate('Choose your language.');
             } catch {
                 applyLanguage();
-                if (status) status.textContent = 'Could not load this language. Please try again.';
+                if (status) status.textContent = translate('Could not load this language. Please try again.');
             } finally { select.querySelectorAll('button').forEach(button => button.disabled = false); }
         });
-        try { await loadLanguage(language); } catch { language = 'en'; }
+        try {
+            await loadLanguage(preferred);
+            if (!selection) language = preferred;
+        } catch { /* Keep the English page usable if the locale is unavailable. */ }
+        if (status && !selection) status.textContent = translate('Choose your language.');
         observer = new MutationObserver(() => {
             if (scheduled) return;
             scheduled = true;

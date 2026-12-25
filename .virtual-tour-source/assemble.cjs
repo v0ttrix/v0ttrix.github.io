@@ -8,6 +8,12 @@ for (const entry of fs.readdirSync('.')) {
 fs.cpSync('.world-build/dist', '_site/virtual-tour', { recursive: true });
 fs.copyFileSync('.world-build/license.md', '_site/virtual-tour/license.md');
 fs.copyFileSync('.virtual-tour-source/portfolio-return.css', '_site/virtual-tour/portfolio-return.css');
+// Keep the tour's portfolio pages on the same translations and resume as the main site.
+const portfolio = '_site/virtual-tour/portfolio';
+for (const file of ['pages', 'index.html', 'resume.pdf', 'style.css', 'nav.js', 'i18n.js', 'script.js', 'startup-carousel.js',
+    ...fs.readdirSync('_site').filter(name => /^locale-.*\.js$/.test(name))]) {
+    fs.cpSync(path.join('_site', file), path.join(portfolio, file), { recursive: true });
+}
 const index = '_site/virtual-tour/index.html';
 let html = fs.readFileSync(index, 'utf8');
 html = html.replace('<head>', '<head>\n<link rel="stylesheet" href="./portfolio-return.css">\n<link rel="stylesheet" href="/tour-transition.css">\n<script src="/tour-transition.js?v=homepage-loader-2"></script>');
