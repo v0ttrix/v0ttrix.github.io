@@ -1652,3 +1652,5 @@ html[dir="rtl"] .startup-wordmark { direction: ltr; }
 @media (max-width: 1280px) {
     #my-business .startup-slides { padding-inline: 14px; margin-inline: -14px; scroll-padding-inline: 14px; }
 }
+
+.about-page #about { padding-inline: 15px; }
