@@ -1597,3 +1597,12 @@ body .experience-grid .experience-card:hover { border-color: var(--accent-cyan);
 .home-page .hero-photo { transition: border-color .3s, box-shadow .3s, transform .3s; }
 .home-page .hero-photo:hover { border-color: var(--accent-cyan); box-shadow: 0 0 20px rgba(255, 138, 31, .2); transform: translateY(-5px); }
 @media (prefers-reduced-motion: reduce) { .home-page .hero-photo { transition: none; } .home-page .hero-photo:hover { transform: none; } }
+
+.service-collapse summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; color: var(--accent-cyan); font-size: 1.3rem; font-weight: 700; cursor: pointer; list-style: none; }
+.service-collapse summary::marker { content: ""; }
+.service-collapse summary::-webkit-details-marker { display: none; }
+.service-collapse .service-arrow { font-size: .9rem; transition: transform .2s; }
+.service-collapse[open] .service-arrow { transform: rotate(180deg); }
+.business-services .service-collapse p { margin-top: 16px; }
+
+.business-services .projects-grid:has(.service-collapse) { align-items: start; }
