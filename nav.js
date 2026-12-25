@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('.menu-btn')?.remove();
     const links = [
         ['Home', '/'],
-        ['My Startup', '/pages/my-business.html'],
+        ['Startup', '/pages/my-business.html'],
         ['Experience', '/pages/experience.html'], ['Projects', '/pages/projects.html'],
         ['Education', '/pages/certifications.html'],
         ['About', '/pages/about.html']

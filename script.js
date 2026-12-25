@@ -282,7 +282,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // One image viewer for the whole site, matching the COIL photo overlay.
 document.addEventListener('DOMContentLoaded', () => {
-    const images = [...document.querySelectorAll('img')];
+    const images = [...document.querySelectorAll('img:not(.resume-preview img)')];
     if (!images.length) return;
     const viewer = document.createElement('dialog');
     viewer.className = 'image-viewer';
@@ -456,11 +456,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Open the resume in a modal viewer without leaving the homepage.
 (() => {
-    const trigger = document.querySelector('.home-page a[href="resume.pdf"]');
+    const trigger = document.querySelector('.home-page a[href^="resume.pdf"]');
     if (!trigger) return;
     const updateResume = () => {
         const code = document.documentElement.lang;
-        trigger.href = code === 'en' ? '/resume.pdf' : '/resumes/resume-' + code + '.pdf';
+        trigger.href = code === 'en' ? '/resume.pdf?v=4b0c59c8729b' : '/resumes/resume-' + code + '.pdf';
     };
     trigger.classList.add('resume-link');
     document.addEventListener('portfolio-language-change', updateResume);
@@ -472,6 +472,36 @@ document.addEventListener('DOMContentLoaded', () => {
     viewer.setAttribute('aria-labelledby', 'resume-viewer-title');
     viewer.innerHTML = '<div class="resume-viewer-header"><h2 id="resume-viewer-title">My r&eacute;sum&eacute;</h2><a class="resume-open" target="_blank" rel="noopener noreferrer">Open PDF</a><a class="resume-download" download>Download</a><button class="resume-viewer-close" type="button" aria-label="Close resume viewer">&times;</button></div><iframe title="Resume PDF"></iframe>';
     const frame = viewer.querySelector('iframe');
+    // Mobile PDF plugins can render a tiny page or just a download icon.
+    const mobile = matchMedia('(max-width: 768px), (pointer: coarse)');
+    const preview = document.createElement('a');
+    preview.className = 'resume-preview';
+    preview.target = '_blank';
+    preview.rel = 'noopener noreferrer';
+    const page = document.createElement('img');
+    preview.append(page);
+    viewer.append(preview);
+    const renderResume = () => {
+        if (!viewer.open) return;
+        preview.hidden = !mobile.matches;
+        frame.hidden = mobile.matches;
+        if (mobile.matches) {
+            frame.removeAttribute('src');
+            preview.href = trigger.href;
+            page.alt = frame.title;
+            page.src = '/resumes/previews/' + new URL(trigger.href).pathname.split('/').pop().replace('.pdf', '.png');
+            preview.scrollTop = 0;
+        } else {
+            frame.src = trigger.href;
+        }
+    };
+    page.onerror = () => {
+        if (!viewer.open || preview.hidden) return;
+        preview.hidden = true;
+        frame.hidden = false;
+        frame.src = trigger.href;
+    };
+    mobile.addEventListener('change', renderResume);
     const closeButton = viewer.querySelector('button');
     document.body.append(viewer);
     trigger.setAttribute('aria-haspopup', 'dialog');
@@ -485,8 +515,8 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.style.overflow = 'hidden';
         viewer.querySelector('.resume-open').href = trigger.href;
         viewer.querySelector('.resume-download').href = trigger.href;
-        frame.src = trigger.href;
         viewer.showModal();
+        renderResume();
         closeButton.focus();
     });
     closeButton.addEventListener('click', () => viewer.close());
