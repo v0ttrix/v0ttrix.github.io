@@ -13,7 +13,7 @@
         if (code === 'en' || code === 'ar') return Promise.resolve();
         if (!loadedLanguages.has(code)) loadedLanguages.set(code, new Promise((resolve, reject) => {
             const script = document.createElement('script');
-            script.src = new URL('locale-' + code + '.js?v=languages-1', assetRoot).href;
+            script.src = new URL('locale-' + code + '.js?v=about-2026-1', assetRoot).href;
             script.onload = resolve;
             script.onerror = () => { loadedLanguages.delete(code); script.remove(); reject(new Error('Language could not be loaded')); };
             document.head.append(script);

@@ -1,6 +1,12 @@
 // Local machine-translated portfolio dictionary.
 window.PORTFOLIO_LOCALES = window.PORTFOLIO_LOCALES || {};
 window.PORTFOLIO_LOCALES["zh-CN"] = {
+  "I'm Abd Ulrahman Mardini, but most people know me as Jaden. I'm currently studying computer science at the University of Guelph, with a background in computer engineering from Conestoga College. Outside of academics, I spend much of my time developing software and exploring new technologies.": "我是 Abd Ulrahman Mardini，但大多数人都知道我叫 Jaden。我目前在圭尔夫大学学习计算机科学，拥有康尼斯托加学院的计算机工程背景。在学术之外，我花了很多时间开发软件和探索新技术。",
+  "My interest in technology started with hardware, soldering circuits, working with electronics, and figuring out how things work. Over time, that curiosity led me toward software development, cybersecurity, networking, and artificial intelligence.": "我对技术的兴趣始于硬件、焊接电路、电子产品工作以及弄清楚事物是如何工作的。随着时间的推移，这种好奇心引导我走向软件开发、网络安全、网络和人工智能。",
+  "Along the way, I've had the opportunity to work in security testing, application development, and data engineering. I also founded Conestoga College's first cybersecurity club, which grew to over 80 members. It was a rewarding experience that allowed me to share what I knew while learning from others.": "一路走来，我有机会从事安全测试、应用程序开发和数据工程工作。我还创立了康尼斯托加学院的第一个网络安全俱乐部，该俱乐部的成员已发展到 80 多名。这是一次有益的经历，使我能够在向他人学习的同时分享我所知道的知识。",
+  "Today, I'm the Founder and CEO of Munitores Technology, where I oversee business operations and manage four annual contracts with businesses across Canada and the United States. I'm also the Co-Founder and CTO of Mirnio, where I lead the development of the core technology behind our product. Entrepreneurship has become a natural extension of what I enjoy doing: building things, solving problems, and working with people who share similar interests.": "如今，我是 Munitores Technology 的创始人兼首席执行官，负责监督业务运营并管理与加拿大和美国企业的四份年度合同。我还是 Mirnio 的联合创始人兼首席技术官，领导我们产品背后的核心技术的开发。创业精神已经成为我喜欢做的事情的自然延伸：建造东西、解决问题以及与有相似兴趣的人一起工作。",
+  "One of the things that motivates me is seeing how many small businesses struggle to adopt technology because of its cost or complexity. I'd like to help make technology more accessible while creating opportunities for the people around me to learn, grow, and pursue their own ambitions.": "激励我的事情之一是看到有多少小企业由于技术的成本或复杂性而难以采用技术。我想帮助让技术更容易获得，同时为我周围的人创造学习、成长和追求自己的抱负的机会。",
+
   "Jaden Mardini | Software & Cybersecurity": "贾登·马尔迪尼 |软件与网络安全",
   "Abd Ulrahman Mardini / @v0ttrix": "阿卜杜勒·乌拉曼·马尔迪尼 / @v0ttrix",
   "Hi, I'm Jaden.": "嗨，我是贾登。",
