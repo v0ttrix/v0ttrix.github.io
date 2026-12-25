@@ -1502,7 +1502,7 @@ body .back-btn:active,
 .startup-slides::-webkit-scrollbar { display: none; }
 .startup-slides .startup-slide { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
 .startup-controls { display: flex; justify-content: center; gap: 10px; margin-top: 16px; }
-.startup-controls button { cursor: pointer; border: 1px solid var(--border-color); border-radius: 999px; padding: 7px 16px; color: var(--text-secondary); background: var(--bg-dark); }
+.startup-controls button { cursor: pointer; border: 1px solid var(--border-color); border-radius: 999px; padding: 7px 16px; color: var(--text-secondary); background: rgba(0, 0, 0, .28); -webkit-backdrop-filter: blur(var(--card-blur)); backdrop-filter: blur(var(--card-blur)); }
 .startup-controls button[aria-pressed="true"] { color: var(--accent-cyan); border-color: var(--accent-cyan); }
 .startup-wordmark { text-align: center; color: var(--text-primary); font-size: clamp(3rem, 7vw, 5rem); font-weight: 700; letter-spacing: -.02em; }
 @media (max-width: 768px) {
