@@ -1606,3 +1606,6 @@ body .experience-grid .experience-card:hover { border-color: var(--accent-cyan);
 .business-services .service-collapse p { margin-top: 16px; }
 
 .business-services .projects-grid:has(.service-collapse) { align-items: start; }
+
+.service-column { display: flex; flex-direction: column; gap: 30px; min-width: 0; }
+@media (max-width: 768px) { .services-columns { grid-template-columns: 1fr; } }
