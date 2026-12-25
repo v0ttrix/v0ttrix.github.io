@@ -508,3 +508,34 @@ document.addEventListener('DOMContentLoaded', () => {
         trigger.focus({ preventScroll: true });
     });
 })();
+
+// Keep certificate cards independent when a neighboring image expands.
+document.addEventListener('DOMContentLoaded', () => {
+    const grid = document.querySelector('.certifications-page .cert-grid');
+    if (!grid) return;
+    const cards = [...grid.querySelectorAll(':scope > .cert-card')];
+    let currentColumns = 0;
+    const layout = () => {
+        const count = Math.max(1, Math.min(3, Math.floor((grid.clientWidth + 40) / 340)));
+        if (count === currentColumns) return;
+        currentColumns = count;
+        const columns = Array.from({ length: count }, () => {
+            const column = document.createElement('div');
+            column.className = 'certificate-column';
+            return column;
+        });
+        cards.forEach((card, index) => columns[index % count].append(card));
+        grid.replaceChildren(...columns);
+        grid.style.gridTemplateColumns = `repeat(${count}, minmax(0, 1fr))`;
+    };
+    layout();
+    new ResizeObserver(layout).observe(grid);
+});
+
+// Toggle a certificate from its card while preserving image viewing and native controls.
+document.addEventListener('click', event => {
+    const card = event.target.closest('.certifications-page .cert-card');
+    if (!card || event.target.closest('summary, img, a, button')) return;
+    const details = card.querySelector('.certificate-details');
+    if (details) details.open = !details.open;
+});

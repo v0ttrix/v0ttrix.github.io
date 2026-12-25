@@ -3,9 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Munitores Technology | My Business - Abd Ulrahman Mardini</title>
+    <title>Munitores Technology | My Startup - Abd Ulrahman Mardini</title>
     <meta name="description" content="Munitores Technology, my business focused on cybersecurity, managed IT, server infrastructure, custom software, and AI integration.">
-    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../style.css?v=mirnio-audience-1">
     <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <script src="../locale-ar.js" defer></script>
     <script src="../i18n.js" defer></script>
@@ -15,10 +15,13 @@
     <main id="main">
         <section id="my-business">
             <div class="container">
-                <p class="eyebrow">My Business</p>
-                <div class="business-intro">
+                <p class="eyebrow">My Startup</p>
+                <div class="startup-carousel" aria-label="Startups">
+                <div class="startup-slides">
+                <div class="business-intro startup-slide" id="startup-munitores">
                     <div>
                         <h1 class="section-title">Munitores Technology</h1>
+                        <p class="founder-tag">Founder &amp; CEO</p>
                         <p class="business-lead">Building software, running infrastructure, and keeping businesses secure.</p>
                         <div class="about-content">
                             <p>Munitores is my technology business. It brings together the areas I work in: cybersecurity, IT systems, software development, and AI integration.</p>
@@ -28,6 +31,21 @@
                     </div>
                     <figure class="business-logo"><img src="../images/munitores-logo.png" alt="Munitores Technology logo"></figure>
                 </div>
+                <div class="business-intro startup-slide" id="startup-mirnio">
+                    <div class="yc-stamp"><span>Y COMBINATOR</span><strong>WINTER 2027</strong><span>APPLICANT</span></div>
+                    <div>
+                        <h2 class="section-title">Mirnio</h2>
+                        <p class="founder-tag">Co-Founder &amp; CTO</p>
+                        <p class="business-lead">Less paperwork, more time for clients.</p>
+                        <div class="about-content"><p>Mirnio is developing an AI agent to collect and validate client documents and prepare data for staff review and approval.</p></div>
+                        <div class="business-actions"><a href="https://mirnio.com/" class="btn btn-primary" target="_blank" rel="noopener noreferrer">Visit Mirnio &nearr;</a></div>
+                    </div>
+                    <div class="startup-wordmark" aria-hidden="true">mirnio<span>.</span></div>
+                </div>
+                </div>
+                <div class="startup-controls" aria-label="Choose startup"><button type="button" data-slide="0" aria-pressed="true">Munitores</button><button type="button" data-slide="1" aria-pressed="false">Mirnio</button></div>
+                </div>
+                <div class="startup-information" data-startup-info="0">
                 <div class="business-services business-work">
                     <h2>Websites Built by Munitores</h2>
                     <div class="projects-grid">
@@ -62,11 +80,24 @@
                         <article class="project-card"><h3>Network &amp; Cloud Security</h3><p>Firewalls, intrusion detection, VPNs, secure network design, and protection for cloud environments.</p></article>
                     </div>
                 </div>
+                </div>
+                <div class="startup-information" data-startup-info="1" hidden>
+                    <div class="business-services">
+                        <h2>How Mirnio Works</h2>
+                        <div class="projects-grid">
+                            <article class="project-card"><h3>Request Documents</h3><p>Planned requests and reminders would help clients provide the documents needed for benefits applications and renewals.</p></article>
+                            <article class="project-card"><h3>Read and Validate</h3><p>Planned document reading and connections would help extract and validate information from submitted records.</p></article>
+                            <article class="project-card"><h3>Review and Approve</h3><p>The demo shows how staff could review documents and extracted information before approving them.</p></article>
+                        </div>
+                    </div>
+                    <div class="business-services"><h2>Who Mirnio Helps</h2><p class="mirnio-audience">Mirnio is designed for organizations that help clients apply for or renew government benefits, including home care agencies, community health centers, nursing homes, and child care centers.</p></div>
+                </div>
             </div>
         </section>
     </main>
     <footer><p>&copy; 2026 Abd Ulrahman Mardini. All rights reserved.</p></footer>
-    <script src="../nav.js"></script>
+    <script src="../startup-carousel.js?v=2"></script>
+    <script src="../nav.js?v=nav-order-4"></script>
     <script src="../script.js"></script>
 </body>
 </html>
