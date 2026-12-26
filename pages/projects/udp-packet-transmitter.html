@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UDP Packet Transmitter - Abd Ulrahman Mardini</title>
-    <meta name="description" content="UDP Packet Transmitter — C++ client-server UDP communication system with custom packet serialization and CRC32 integrity checks using Winsock.">
+    <meta name="description" content="UDP Packet Transmitter, C++ client-server UDP communication system with custom packet serialization and CRC32 integrity checks using Winsock.">
     <link rel="stylesheet" href="../../project.css">
-    <link rel="stylesheet" href="../../style.css?v=languages-1">
+    <link rel="stylesheet" href="../../style.css?v=project-heading-card-1">
     <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-    <script src="../../locale-ar.js?v=languages-1" defer></script>
-    <script src="../../i18n.js?v=languages-1" defer></script>
+    <script src="../../locale-ar.js?v=punctuation-1" defer></script>
+    <script src="../../i18n.js?v=punctuation-1" defer></script>
 </head>
 <body>
     <canvas id="matrix" aria-hidden="true"></canvas>
@@ -40,15 +40,15 @@
                 <div class="collapsible-content">
                     <p>Each packet has three components:</p>
                     <div class="arch-diagram">Header (2 bytes)
-  ├── Source ID:   4 bits  — identifies the packet source
-  ├── Line Number: 4 bits  — tracks input file line
-  └── Length:      1 byte  — number of chars in data field
+  ├── Source ID:   4 bits , identifies the packet source
+  ├── Line Number: 4 bits , tracks input file line
+  └── Length:      1 byte , number of chars in data field
 
 Data (variable)
   └── Text content from InputFile.txt
 
 CRC (4 bytes)
-  └── 0xFF00FF00 — cyclic redundancy check for integrity</div>
+  └── 0xFF00FF00, cyclic redundancy check for integrity</div>
                 </div>
             </div>
 
@@ -95,7 +95,7 @@ CRC (4 bytes)
                 <h2 onclick="toggleSection(this)">Build & Run</h2>
                 <div class="collapsible-content">
                     <p>1. Open <code style="color: var(--accent-green);">UDP-Packet-Transmitter.sln</code> in Visual Studio</p>
-                    <p>2. Build the solution (F7) — generates both Client and Server executables</p>
+                    <p>2. Build the solution (F7), generates both Client and Server executables</p>
                     <p>3. Run the Server first, then the Client</p>
                     <p>4. Server displays each received packet with its details</p>
                 </div>

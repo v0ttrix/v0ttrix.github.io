@@ -242,7 +242,7 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 })();
 
 // Respect the visitor's motion preference for in-page links too.
-document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+document.querySelectorAll('a[href^="#"]:not(.reference-ribbon)').forEach(anchor => {
     anchor.addEventListener('click', event => {
         const id = anchor.getAttribute('href').slice(1);
         const target = id && document.getElementById(id);
@@ -561,4 +561,19 @@ document.addEventListener('click', event => {
     if (!card || event.target.closest('summary, img, a, button')) return;
     const details = card.querySelector('.certificate-details');
     if (details) details.open = !details.open;
+});
+
+// Open the matching reference before bringing it into view.
+document.addEventListener('click', event => {
+    const link = event.target.closest('.reference-ribbon, .reference-next');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const card = document.getElementById(link.getAttribute('aria-controls'));
+    const details = card?.querySelector('details');
+    if (!details) return;
+    event.preventDefault();
+    details.open = true;
+    const header = document.querySelector('.site-header');
+    const top = window.scrollY + card.getBoundingClientRect().top - (header?.getBoundingClientRect().height || 0) - 16;
+    window.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    details.querySelector('summary')?.focus({ preventScroll: true });
 });

@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const slides = [...track.querySelectorAll('.startup-slide')];
     const panels = [...document.querySelectorAll('[data-startup-info]')];
     let activeIndex = -1;
-    const buttons = [...carousel.querySelectorAll('[data-slide]')];
+    const buttons = [...document.querySelectorAll('.startup-controls [data-slide]')];
     buttons.forEach((button, index) => button.addEventListener('click', () => {
         track.scrollTo({ left: slides[index].offsetLeft - track.offsetLeft, behavior: 'smooth' });
     }));

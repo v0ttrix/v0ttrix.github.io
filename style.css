@@ -410,7 +410,7 @@ section {
 }
 
 .exp-header h3 {
-    color: var(--accent-cyan);
+    color: var(--text-primary);
     font-size: 1.5rem;
 }
 
@@ -977,7 +977,7 @@ section, main { scroll-margin-top: 100px; }
 .reference-column { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
 .reference-column .reference-card { flex: 0 0 auto; }
 
-.project-card .project-award { display: block; margin-top: 8px; color: #fff; font-size: .85rem; font-weight: 400; line-height: 1.6; }
+.project-card .project-award { display: block; margin-top: 8px; color: var(--accent-cyan); font-size: .85rem; font-weight: 400; line-height: 1.6; }
 
 /* Skills link directly to project examples. */
 .skills-page .section-title { margin-bottom: 18px; }
@@ -1076,7 +1076,7 @@ html[dir="rtl"] .skill-project-link { text-align: right; }
 .home-page .featured-copy,
 .home-page .home-about .container,
 .home-page .home-contact .container,
-.about-page #about > .container {
+.about-page #about > .about-card {
     background: rgba(0, 0, 0, .28);
     border: 1px solid rgba(255, 255, 255, .16);
     border-radius: 24px;
@@ -1101,7 +1101,7 @@ html[dir="rtl"] .skill-project-link { text-align: right; }
     .home-page .featured-copy,
     .home-page .home-about .container,
     .home-page .home-contact .container,
-    .about-page #about > .container { padding: 22px; border-radius: 20px; }
+    .about-page #about > .about-card { padding: 22px; border-radius: 20px; }
 }
 
 /* Use the same transparent panels throughout the portfolio. */
@@ -1493,7 +1493,7 @@ body .back-btn:active,
 .certifications-page .certificate-details { margin-top: 14px; text-align: left; }
 .certifications-page .certificate-details img { display: block; }
 
-.founder-tag { display: inline-block; margin: 0 0 16px; padding: 5px 12px; border: 1px solid var(--accent-cyan); border-radius: 999px; color: var(--accent-cyan); font-size: .85rem; font-weight: 600; }
+.founder-tag { display: inline-block; margin: 0 0 16px; padding: 5px 12px; border: 1px solid var(--accent-green); border-radius: 999px; color: var(--accent-green); font-size: .85rem; font-weight: 600; }
 
 .business-work .project-card { display: flex; flex-direction: column; }
 .business-work .project-link { margin-top: auto; }
@@ -1544,7 +1544,7 @@ body .back-btn:active,
 .about-page .about-contact .email-item:last-child { margin-bottom: 0; border-bottom: 1px solid var(--border-color); }
 
 .about-page .about-contact { max-width: 600px; margin-inline: auto; }
-.about-page #contact .section-title { text-align: center; }
+.about-page #contact .section-title { text-align: start; }
 
 /* Keep the viewport width consistent on shorter and longer pages. */
 html { overflow-y: scroll; }
@@ -1569,7 +1569,7 @@ html { overflow-y: scroll; }
 /* Consistent frosted panels keep the animated background behind the text. */
 body :is(.experience-card, .skill-category, .project-card, .cert-card, .reference-card, .project-content, .contact-container, .business-intro, .additional-skills, .about-contact, .mirnio-audience, .legal-content),
 .home-page :is(.hero-layout > div, .proof-strip, .section-heading, .featured-copy, .home-about .container, .home-contact .container),
-.about-page #about > .container { -webkit-backdrop-filter: blur(var(--card-blur)); backdrop-filter: blur(var(--card-blur)); }
+.about-page #about > .about-card { -webkit-backdrop-filter: blur(var(--card-blur)); backdrop-filter: blur(var(--card-blur)); }
 @supports not ((backdrop-filter: blur(8px)) or (-webkit-backdrop-filter: blur(8px))) { body :is(.experience-card, .skill-category, .project-card, .cert-card, .reference-card, .project-content, .contact-container, .business-intro, .additional-skills, .about-contact, .mirnio-audience, .legal-content) { background: rgba(10, 8, 16, .9); } }
 
 /* Keep the startup information from creating a separate backdrop layer. */
@@ -1584,8 +1584,8 @@ body .references-grid .reference-card:hover { border-color: var(--accent-cyan); 
 /* Individual About and contact panels share the project-card hover treatment. */
 .about-page .about-contact { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .about-page .about-contact .email-item { padding: 20px; margin-bottom: 14px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 20px; background: rgba(0, 0, 0, .28); box-shadow: 0 8px 28px rgba(0, 0, 0, .2); backdrop-filter: blur(var(--card-blur)); -webkit-backdrop-filter: blur(var(--card-blur)); transition: border-color .3s, box-shadow .3s, transform .3s; }
-.about-page #about > .container { transition: border-color .3s, box-shadow .3s, transform .3s; }
-.about-page #about > .container:hover, .about-page .about-contact .email-item:hover { border-color: var(--accent-green); box-shadow: 0 0 20px rgba(255, 51, 68, .2); transform: translateY(-5px); }
+.about-page #about > .about-card { transition: border-color .3s, box-shadow .3s, transform .3s; }
+.about-page #about > .about-card:hover, .about-page .about-contact .email-item:hover { border-color: var(--accent-green); box-shadow: 0 0 20px rgba(255, 51, 68, .2); transform: translateY(-5px); }
 
 body .experience-grid .experience-card:hover { border-color: var(--accent-cyan); box-shadow: 0 0 20px rgba(255, 138, 31, .2); }
 
@@ -1654,3 +1654,180 @@ html[dir="rtl"] .startup-wordmark { direction: ltr; }
 }
 
 .about-page #about { padding-inline: 15px; }
+
+#my-business .startup-swipe-hint { display: none; }
+@media (max-width: 768px) {
+    #my-business .startup-swipe-hint { display: block; margin: 0 0 16px; color: var(--text-secondary); font-size: .72rem; text-align: center; line-height: 1.3; }
+    #my-business .startup-swipe-hint span[aria-hidden] { color: var(--accent-cyan); font-size: 1rem; }
+}
+
+@media (max-width: 768px) {
+    #my-business > .container > .startup-heading { margin-bottom: 8px; }
+    #my-business .startup-swipe-hint { margin-bottom: 8px; }
+    #my-business .startup-information > .business-services:first-child { margin-top: 24px; }
+    #my-business .startup-information > .business-services:first-child > h2 { margin-bottom: 20px; }
+}
+
+@media (max-width: 768px) {
+    #experience, .projects-page #phone-apps, .certifications-page #certifications, .about-page #about, #my-business { padding-top: 40px; }
+}
+
+@media (max-width: 768px) {
+    #phone-apps .app-accordion { padding: 14px 16px; }
+    #phone-apps .app-card-heading { margin-bottom: 8px; gap: 12px; }
+    #phone-apps .app-summary-copy { gap: 0; min-width: 0; }
+    #phone-apps .app-card-heading h3 { margin-bottom: 2px; }
+    #phone-apps .app-card-heading p { margin-bottom: 2px; }
+    #phone-apps .app-details summary { padding-block: 8px; }
+    #phone-apps .projects-grid { row-gap: 12px; }
+}
+
+@media (max-width: 768px) {
+    .projects-page #projects .projects-toolbar { gap: 12px; margin-bottom: 20px; }
+}
+
+@media (max-width: 768px) {
+    .certifications-page .cert-card { padding: 14px 16px; }
+    .certifications-page .cert-card > div { display: flex; align-items: center; gap: 12px; text-align: start; }
+    .certifications-page .cert-card .cert-icon { flex: none; margin: 0; font-size: 1.8rem; line-height: 1; }
+    .certifications-page .cert-card h3 { flex: 1; font-size: 1rem; line-height: 1.35; }
+    .certifications-page .certificate-details { margin-top: 10px; }
+    .certifications-page .certificate-details summary { padding-block: 8px; }
+    .certifications-page .cert-grid { gap: 12px; }
+}
+
+@media (max-width: 768px) {
+    .certifications-page .certificate-column { gap: 14px; }
+    .certifications-page #certifications { padding-bottom: 12px; }
+    .certifications-page #references { padding-top: 12px; }
+}
+
+.projects-page .project-card h3 { color: var(--text-primary); }
+
+/* Experience cards remain readable while using less vertical space. */
+#experience { padding-bottom: 25px; }
+body #experience .experience-grid { gap: 20px; }
+body #experience .experience-card { padding: 20px 24px; }
+#experience .experience-card > img { width: 56px !important; height: 56px !important; margin-bottom: 8px !important; }
+#experience .exp-header { margin-bottom: 4px; }
+#experience .experience-card h4 { margin-bottom: 10px; }
+#experience .experience-card li { margin-bottom: 6px; }
+#experience .experience-card .business-actions { margin-top: 12px; gap: 8px; }
+#experience + #references { padding-top: 25px; }
+@media (max-width: 768px) {
+    body #experience .experience-card { padding: 16px; }
+    #experience .experience-card > img { width: 48px !important; height: 48px !important; }
+    #experience .exp-header h3 { font-size: 1.2rem; }
+    #experience .experience-card h4 { font-size: 1rem; }
+    #experience .experience-card .business-actions .btn { width: auto; max-width: 100%; padding: 9px 12px; min-height: 44px; }
+}
+
+@media (max-width: 768px) {
+    .certifications-page #skills .section-title { margin-bottom: 12px; }
+    .certifications-page #skills .skills-toolbar { gap: 12px; margin-bottom: 20px; }
+}
+
+.linepal-experience, .has-reference { position: relative; }
+.reference-ribbon { position: absolute; z-index: 2; cursor: pointer; font-family: inherit; line-height: 1.3; inset-block-start: 16px; inset-inline-end: 0; padding: 10px 14px 10px 22px; border: 0; border-radius: 0; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 10px 50%); background: rgba(217, 31, 57, .22); box-shadow: inset 0 0 0 1px rgba(255, 51, 68, .85); color: #ff4a60; font-size: .85rem; font-weight: 600; text-decoration: none; }
+html[dir="rtl"] .reference-ribbon { padding: 10px 22px 10px 14px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%); }
+.reference-ribbon:hover { background: rgba(217, 31, 57, .38); }
+.reference-ribbon:focus-visible { outline: 2px solid #fff; outline-offset: -5px; }
+.reference-ribbon:focus-visible { outline: 2px solid var(--accent-cyan); outline-offset: 3px; }
+
+
+
+body #experience :is(.linepal-experience, .has-reference):hover { transform: none; }
+
+/* Experience cards are containers; their individual buttons and links are interactive. */
+#experience .experience-card { cursor: default; -webkit-tap-highlight-color: transparent; }
+
+.reference-next { display: block; margin: 4px 0 12px auto; padding: 8px 15px; border: 1px solid rgba(255, 51, 68, .85); border-radius: 8px; background: rgba(217, 31, 57, .22); color: #ff4a60; font-family: inherit; font-size: .85rem; font-weight: 600; line-height: 1.3; cursor: pointer; }
+.reference-next:hover { background: rgba(217, 31, 57, .38); }
+.reference-next:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+html[dir="rtl"] .reference-next { margin-inline: auto 0; }
+html[dir="rtl"] .reference-next span { display: inline-block; transform: scaleX(-1); }
+
+/* Align the homepage's bottom cards with the rest of its content. */
+@media (max-width: 1239px) {
+    .home-page .home-about > .container,
+    .home-page .home-contact > .container { width: calc(100% - 40px); }
+}
+@media (max-width: 768px) {
+    .home-page .home-about > .container,
+    .home-page .home-contact > .container { width: calc(100% - 30px); }
+}
+
+/* Shared project detail headings and navigation. */
+body:has(.project-detail) .back-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    max-width: calc(100% - 40px);
+    min-height: 44px;
+    padding: 9px 16px;
+    background: rgba(255, 138, 31, .08);
+    color: var(--accent-cyan);
+    border: 1px solid var(--accent-cyan);
+}
+body:has(.project-detail) .back-btn:hover {
+    background: rgba(255, 138, 31, .18);
+    color: var(--accent-cyan);
+}
+body:has(.project-detail) .back-btn:active {
+    background: rgba(255, 51, 68, .2);
+    border-color: var(--accent-green);
+    color: var(--accent-green);
+}
+.project-detail .project-header h1 { color: var(--text-primary); }
+
+.flora-project-links { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; margin-top: 24px; }
+.flora-external-links { display: flex; flex-wrap: wrap; gap: 12px; }
+.flora-external-links .btn { width: auto; max-width: 100%; min-height: 44px; padding: 9px 16px; background: rgba(255, 138, 31, .08); color: var(--accent-cyan); border: 1px solid var(--accent-cyan); }
+.flora-external-links .btn:hover { background: rgba(255, 138, 31, .18); color: var(--accent-cyan); }
+.flora-external-links .btn:active { background: rgba(255, 51, 68, .2); color: var(--accent-green); border-color: var(--accent-green); }
+
+.project-detail > .container > .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 9px 16px;
+    background: rgba(255, 138, 31, .08);
+    color: var(--accent-cyan);
+    border: 1px solid var(--accent-cyan);
+}
+.project-detail > .container > .btn:hover { background: rgba(255, 138, 31, .18); color: var(--accent-cyan); }
+.project-detail > .container > .btn:active { background: rgba(255, 51, 68, .2); color: var(--accent-green); border-color: var(--accent-green); }
+
+.project-detail .project-header {
+    padding: 28px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 24px;
+    background: rgba(0, 0, 0, .28);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .2), inset 0 1px 0 rgba(255, 255, 255, .06);
+    -webkit-backdrop-filter: blur(var(--card-blur));
+    backdrop-filter: blur(var(--card-blur));
+}
+.project-detail .project-header .project-meta { margin-bottom: 0; }
+@media (max-width: 768px) {
+    .project-detail .project-header { padding: 20px; border-radius: 20px; }
+}
+
+/* Match the Education page's spacing across the main tabs on small screens. */
+@media (max-width: 768px) {
+    #experience > .container > .section-title,
+    .projects-page #phone-apps > .container > .section-title,
+    .about-page .about-heading > .section-title { margin-bottom: 18px; }
+    body #experience .experience-grid { gap: 14px; }
+    .projects-page #phone-apps .projects-grid { row-gap: 14px; }
+    #experience { padding-bottom: 18px; }
+    #experience + #references { padding-top: 19px; }
+    .projects-page #phone-apps { padding-bottom: 18px; }
+    .projects-page #projects { padding-top: 19px; }
+    .about-page #about { padding-bottom: 18px; }
+    .about-page #contact { padding-top: 19px; }
+}
