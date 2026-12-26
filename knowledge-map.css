@@ -1,4 +1,42 @@
 #knowledge-map { scroll-margin-top: 110px; }
+.km-logo {
+  float: right;
+  display: grid;
+  grid-template-columns: 19fr 32fr 64fr;
+  align-items: center;
+  gap: 3%;
+  width: min(47%, 477px);
+  margin: 0 0 10px 12px;
+}
+.km-logo img { display: block; width: 100%; height: auto; }
+@media (min-width: 651px) {
+  .km-logo > img:first-child {
+    transform: translate(-12%, -6%) scale(1.35);
+  }
+}
+/* Clip the transparent side margins of the Conestoga PNG. */
+.km-logo span { overflow: hidden; }
+.km-logo span img { width: 250%; max-width: none; margin-left: -75%; }
+@media (max-width: 650px) {
+  .km-logo {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 14px;
+    /* Keep the original pair's width and give the crest the remaining space. */
+    --pair: min(85%, 270px);
+    width: min(100%, 338px);
+    gap: calc(var(--pair) * .04);
+    grid-template-columns: 1fr calc(var(--pair) * .32) calc(var(--pair) * .64);
+    margin: auto;
+  }
+  /* Reserve the logo row within the same height as the course graph. */
+  .km-glass .km-branches {
+    height: calc(var(--map-height) - 80px);
+    margin-bottom: 80px;
+  }
+}
+.km-glass:has(.km-branches[hidden]) > .km-logo { display: none; }
+#km-search { clear: both; }
 .km-glass > p { color: var(--text-secondary); margin: 10px 0 20px; }
 .km-branches {
   position: relative;
@@ -86,7 +124,8 @@
   }
 }
 .km-course-graph[hidden], .km-branches[hidden] { display: none; }
-.km-branches, .km-course-graph { height: clamp(440px, 63vw, 690px); }
+.km-glass { --map-height: clamp(440px, 63vw, 690px); }
+.km-branches, .km-course-graph { height: var(--map-height); }
 .km-course-graph { display: grid; grid-template-rows: auto minmax(0, 1fr) 3.25rem; row-gap: 12px; }
 .km-course-header { display: flex; align-items: center; justify-content: space-between; }
 #km-course-title {

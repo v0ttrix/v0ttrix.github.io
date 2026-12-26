@@ -1227,7 +1227,13 @@ body footer .footer-inner {
 }
 
 /* Transparent search fields match the surrounding panels. */
-body #km-search,
+body #km-search {
+    /* Let the panel’s blurred background show through once. */
+    background: transparent;
+    border-color: rgba(255, 255, 255, .16);
+    border-radius: 12px;
+}
+
 body #skill-search,
 body #project-search {
     background: rgba(0, 0, 0, .28);

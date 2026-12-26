@@ -372,7 +372,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // One image viewer for the whole site, matching the COIL photo overlay.
 document.addEventListener('DOMContentLoaded', () => {
-    const images = [...document.querySelectorAll('img:not(.resume-preview img)')];
+    const images = [...document.querySelectorAll('img:not(.resume-preview img, .km-logo img)')];
     if (!images.length) return;
     const viewer = document.createElement('dialog');
     viewer.className = 'image-viewer';

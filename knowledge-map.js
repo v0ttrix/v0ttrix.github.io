@@ -668,12 +668,13 @@
     const obstacles = [];
     // Measure the actual lines, leaving the empty part of each heading available.
     const headings = '#map-title, .km-glass > p > span, #km-search';
-    const targets = activeArea === board ? headings : headings + ', .km-back, #km-course-title, .km-caption';
+    // Measure the clipped Conestoga wrapper and the Guelph image separately.
+    const targets = activeArea === board ? headings + ', .km-logo > *' : headings + ', .km-back, #km-course-title, .km-caption';
     for (const el of glass.querySelectorAll(targets)) {
       if (getComputedStyle(el).visibility === 'hidden') continue;
       const range = document.createRange();
       range.selectNodeContents(el);
-      const boxes = el.matches('.km-back, #km-course-title, #km-search') ? [el.getBoundingClientRect()] : range.getClientRects();
+      const boxes = el.matches('.km-logo > *, .km-back, #km-course-title, #km-search') ? [el.getBoundingClientRect()] : range.getClientRects();
       for (const box of boxes) {
         if (!box.width) continue;
         obstacles.push({
