@@ -120,7 +120,7 @@
   background: #ff8a1f26;
   box-shadow: 0 0 12px #ff8a1f40;
 }
-.km-caption { display: grid; place-items: center; text-align: center; font-size: .84rem; line-height: 1.25; }
+.km-caption { color: var(--accent-green); display: grid; place-items: center; text-align: center; font-size: .84rem; line-height: 1.25; }
 @media (prefers-reduced-motion: no-preference) {
   .km-course-node { animation: km-pop .32s var(--delay) backwards; }
   @keyframes km-pop { from { opacity: 0; scale: .25; } }
