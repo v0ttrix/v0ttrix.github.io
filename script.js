@@ -571,9 +571,38 @@ document.addEventListener('click', event => {
     const details = card?.querySelector('details');
     if (!details) return;
     event.preventDefault();
-    details.open = true;
+    const desktopReference = link.dataset.desktopReference;
+    const secondDetails = desktopReference && matchMedia('(width > 768px)').matches
+        ? document.getElementById(desktopReference)?.querySelector('details')
+        : null;
+    for (const reference of card.closest('.references-grid').querySelectorAll('.reference-details')) {
+        reference.open = reference === details || reference === secondDetails;
+    }
     const header = document.querySelector('.site-header');
     const top = window.scrollY + card.getBoundingClientRect().top - (header?.getBoundingClientRect().height || 0) - 16;
     window.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
     details.querySelector('summary')?.focus({ preventScroll: true });
 });
+
+// The phone layout supports touch swipes and direct selection.
+const experienceTrack = document.querySelector('#experience .experience-grid');
+const experienceControls = document.querySelector('.experience-controls');
+if (experienceTrack && experienceControls) {
+    const slides = Array.from(experienceTrack.children);
+    const buttons = Array.from(experienceControls.querySelectorAll('button'));
+    buttons.forEach((button, index) => {
+        button.addEventListener('click', () => {
+            slides[index].scrollIntoView({
+                block: 'nearest',
+                inline: 'start',
+                behavior: motionPreference.matches ? 'instant' : 'smooth'
+            });
+        });
+    });
+    experienceTrack.addEventListener('scroll', () => {
+        const left = experienceTrack.getBoundingClientRect().left;
+        const distances = slides.map(slide => Math.abs(slide.getBoundingClientRect().left - left));
+        const selected = distances.indexOf(Math.min(...distances));
+        buttons.forEach((button, index) => button.setAttribute('aria-pressed', String(index === selected)));
+    }, { passive: true });
+}

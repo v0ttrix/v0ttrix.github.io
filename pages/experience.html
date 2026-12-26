@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Experience - Abd Ulrahman Mardini</title>
     <meta name="description" content="Work experience of Abd Ulrahman Mardini including Penetration Tester at LinePal and Full Stack Developer at ClariNexus.">
-    <link rel="stylesheet" href="../style.css?v=mobile-spacing-1">
+    <link rel="stylesheet" href="../style.css?v=experience-buttons-aligned-1">
     <link rel="icon" href="../favicon.svg" type="image/svg+xml">
     <script src="../locale-ar.js?v=experience-periods-1" defer></script>
     <script src="../i18n.js?v=experience-periods-1" defer></script>
@@ -19,16 +19,17 @@
     <section id="experience">
         <div class="container">
             <h2 class="section-title"><span class="accent">//</span> Experience</h2>
+            <p class="startup-swipe-hint experience-swipe-hint"><span aria-hidden="true">&lsaquo;</span> <span>Swipe to switch experiences</span> <span aria-hidden="true">&rsaquo;</span></p>
             <div class="experience-grid">
                 <div>
-                    <div class="experience-card has-reference">
-                        <button type="button" class="reference-ribbon" aria-controls="reference-thanyathorn">Show reference</button>
+                    <div class="experience-card has-reference" id="experience-ccsa" tabindex="-1">
+                        <button type="button" class="reference-ribbon" aria-controls="reference-thanyathorn" data-desktop-reference="reference-joe">Show reference</button>
                         <img src="../images/CCSACLUB.jpeg" alt="CCSA Logo" style="width: 80px; height: 80px; object-fit: contain; margin-bottom: 15px; border-radius: 8px;">
                         <div class="exp-header">
                             <h3>President & Founder</h3>
                             <span class="year">Sep 2024 - May 2026</span>
                         </div>
-                        <h4>Conestoga College Cyber Security Association (CCSA)</h4>
+                        <h4 class="ccsa-name">Conestoga Cyber Security Association (CCSA)</h4>
                         <ul>
                             <li>Started the first cybersecurity club at Conestoga, got it fully accredited by the college.</li>
                             <li>Grew it to 80+ members with a team of 4 executives, and partnered with Google Developers Group and UoG's cybersecurity club.</li>
@@ -36,8 +37,8 @@
                         </ul>
                         <div class="business-actions">
                             <a class="btn btn-primary" href="https://conestogacybersecurityassociation.github.io/club-site/index.html" target="_blank" rel="noopener noreferrer">Visit our website &nearr;</a>
-                            <a class="btn btn-outline" href="https://conestogacybersecurityassociation.github.io/club-site/headquarters/" target="_blank" rel="noopener noreferrer">Check out our headquarters &nearr;</a>
                             <a class="btn btn-outline" href="https://www.linkedin.com/company/conestogaccsa/" target="_blank" rel="noopener noreferrer">LinkedIn &nearr;</a>
+                            <a class="btn btn-outline" href="https://conestogacybersecurityassociation.github.io/club-site/headquarters/" target="_blank" rel="noopener noreferrer">Check out our headquarters &nearr;</a>
                         </div>
                     </div>
                 </div>
@@ -55,7 +56,7 @@
                             <li>Automated API request collection with Node.js to structure 1,000+ payloads into a clean security report.</li>
                             <li>Found and documented 14 real vulnerabilities (CWE-class) with steps to fix them.</li>
                         </ul>
-                        <div class="business-actions"><a class="btn btn-primary" href="https://linepal.ca/" target="_blank" rel="noopener noreferrer">Visit website &nearr;</a><a class="btn btn-outline" href="https://apps.apple.com/ca/app/linepal/id6476518483" target="_blank" rel="noopener noreferrer">Download for iOS &nearr;</a><a class="btn btn-outline" href="https://play.google.com/store/apps/details?id=com.companyname.linepalappui&amp;pcampaignid=web_share" target="_blank" rel="noopener noreferrer">Download for Android &nearr;</a><a class="btn btn-outline" href="https://www.linkedin.com/company/linepal/" target="_blank" rel="noopener noreferrer">LinkedIn &nearr;</a></div>
+                        <div class="business-actions"><a class="btn btn-primary" href="https://linepal.ca/" target="_blank" rel="noopener noreferrer">Visit website &nearr;</a><a class="btn btn-outline" href="https://www.linkedin.com/company/linepal/" target="_blank" rel="noopener noreferrer">LinkedIn &nearr;</a><a class="btn btn-outline" href="https://apps.apple.com/ca/app/linepal/id6476518483" target="_blank" rel="noopener noreferrer">Download for iOS &nearr;</a><a class="btn btn-outline" href="https://play.google.com/store/apps/details?id=com.companyname.linepalappui&amp;pcampaignid=web_share" target="_blank" rel="noopener noreferrer">Download for Android &nearr;</a></div>
                     </div>
                 </div>
                 <div>
@@ -75,6 +76,11 @@
                         <div class="business-actions"><a class="btn btn-primary" href="https://clarinexus.com/" target="_blank" rel="noopener noreferrer">Visit website &nearr;</a><a class="btn btn-outline" href="https://www.linkedin.com/company/clarinexus/posts/?feedView=all" target="_blank" rel="noopener noreferrer">LinkedIn &nearr;</a></div>
                     </div>
                 </div>
+            </div>
+            <div class="startup-controls experience-controls" role="group" aria-label="Choose an experience">
+                <button type="button" aria-pressed="true">CCSA</button>
+                <button type="button" aria-pressed="false">LinePal</button>
+                <button type="button" aria-pressed="false">ClariNexus</button>
             </div>
         </div>
     </section>
@@ -140,6 +146,7 @@
                     <details class="reference-details">
                         <summary><span class="reference-show-label">Read reference</span><span class="reference-hide-label">Hide reference</span><span class="reference-expand-icon" aria-hidden="true">&#9662;</span></summary>
                         <div class="reference-testimonial"><div class="quote-icon" aria-hidden="true">&quot;</div><p class="reference-quote">Mardini invited me to speak with students. What impressed me was how he took the initiative to start the club and bring students and industry professionals together. It's not often you see someone put that much effort into creating opportunities for others it was clear he's passionate about what he does. I wish him all the best in his career</p></div>
+                    <a class="reference-next reference-return" href="#experience-ccsa"><span aria-hidden="true">&larr;</span> Back</a>
                     </details>
                     <a class="reference-profile" href="https://www.linkedin.com/in/joerampersad/" target="_blank" rel="noopener noreferrer">LinkedIn &nearr;</a>
                 </article>
@@ -164,6 +171,6 @@
     </footer>
 
     <script src="../nav.js?v=languages-1"></script>
-    <script src="../script.js?v=experience-reference-next-1"></script>
+    <script src="../script.js?v=experience-swipes-1"></script>
 </body>
 </html>

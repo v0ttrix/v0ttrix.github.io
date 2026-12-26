@@ -7,9 +7,11 @@
 <title>Jaden Mardini | Software & Cybersecurity</title>
 <meta name="description" content="Abd Ulrahman (Jaden) Mardini. Computer science student building security tools, networked systems, and software. Explore projects, experience, and demos.">
 <meta property="og:title" content="Jaden Mardini | Software & Cybersecurity"><meta property="og:description" content="Security tools, robots, and a CTF server on a Raspberry Pi. Here's what I've been building."><meta property="og:type" content="website"><meta property="og:url" content="https://v0ttrix.github.io/"><meta property="og:image" content="https://v0ttrix.github.io/images/photo_5165805167360806309_y.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=home-card-width-1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=shared-button-glow-1">
     <script src="locale-ar.js?v=punctuation-1" defer></script>
     <script src="i18n.js?v=punctuation-1" defer></script>
+<link rel="stylesheet" href="knowledge-map.css?v=course-label-padding-1">
+<script defer src="knowledge-map.js?v=course-label-padding-1"></script>
 </head>
 <body class="home-page">
 <canvas id="matrix" aria-hidden="true"></canvas>
@@ -26,6 +28,28 @@
 <article class="featured-project"><div class="project-media"><video controls preload="none" poster="images/win.jpg" aria-label="FloraTracker project demo"><source src="images/floratracker-demo.mp4" type="video/mp4">Your browser doesn't support this video. <a href="images/floratracker-demo.mp4">Download the demo</a>.</video></div><div class="featured-copy"><h3>FloraTracker</h3><p class="project-result">Winner  · ConHacks 2026</p><p>Built with three teammates in 24 hours. A Raspberry Pi reads the plant's environment, and a mobile app turns the sensor data into a live dashboard and care recommendations.</p><ul class="tech-list" aria-label="Technologies"><li>Raspberry Pi</li><li>React Native</li><li>Flask</li><li>Tailscale</li></ul><div class="project-actions"><a href="pages/projects/scada-greenhouse-monitor.html">The project ↗</a><a href="https://github.com/v0ttrix/GardenTracker" target="_blank" rel="noopener noreferrer">Code ↗</a></div></div></article>
 <article class="featured-project"><div class="project-media"><video controls preload="none" poster="images/photo_5165805167360806310_y.jpg" aria-label="COIL maze robot project demo"><source src="images/output_progressive.mp4" type="video/mp4">Your browser doesn't support this video. <a href="images/output_progressive.mp4">Download the COIL demo</a>.</video></div><div class="featured-copy"><h3>Path Finder Maze Robot</h3><p class="project-result">COIL · Netherlands X Canada student collaboration</p><p>From a browser button to a moving robot: a C++ control system with a custom binary protocol, TCP/UDP sockets, and a REST API. The project includes packet and socket test suites.</p><ul class="tech-list" aria-label="Technologies"><li>C++</li><li>TCP / UDP</li><li>Crow</li><li>Winsock</li></ul><div class="project-actions"><a href="pages/projects/coil-robot.html">Build & demo ↗</a><a href="https://github.com/v0ttrix/coil-network6" target="_blank" rel="noopener noreferrer">Code ↗</a></div></div></article>
 </div></section>
+<section id="knowledge-map" class="home-about" aria-labelledby="map-title">
+  <div class="container km-glass">
+    <h2 id="map-title">Knowledge map</h2>
+    <p>Select a subject to explore its courses.</p>
+    <div class="km-branches" role="group" aria-label="Subjects">
+      <button type="button" class="km-reset" aria-label="Reset bubble positions" title="Reset positions">&#8634;</button>
+    </div>
+    <div class="km-course-graph" aria-labelledby="km-course-title" role="group" hidden>
+      <div class="km-course-header">
+        <button type="button" class="km-back">&larr; Subjects</button>
+        <h3 id="km-course-title"></h3>
+      </div>
+      <div class="km-course-nodes" aria-live="polite"></div>
+      <output class="km-caption" aria-live="polite"></output>
+    </div>
+    <section class="km-panel" aria-labelledby="km-title" hidden>
+      <button type="button" class="km-close" aria-label="Close courses">&times;</button>
+      <h3 id="km-title"></h3>
+      <ul></ul>
+    </section>
+  </div>
+</section>
 <section class="home-about"><div class="container about-layout"><div><h2>I like knowing<br>how things work.</h2></div><div><p>That has taken me from soldering and wiring to writing software and testing applications for security flaws. At LinePal, I found and documented 14 vulnerabilities. At Conestoga, I founded a cybersecurity club that grew to more than 80 members.</p><p>I'm now studying computer science at Guelph and continuing to build, break, and figure things out.</p><a class="text-link" href="pages/experience.html">More about my experience ↗</a></div></div></section>
 <section class="home-contact"><div class="container"><h2>Have something in mind?</h2><p>For opportunities, questions about a project, or a conversation about security.</p><a class="btn btn-primary" href="mailto:amardini@uoguelph.ca">amardini@uoguelph.ca ↗</a></div></section>
 </main>
