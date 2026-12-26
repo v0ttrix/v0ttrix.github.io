@@ -1,4 +1,11 @@
 // Shared navigation for every page, including project details.
+// A touchscreen laptop can switch between touch and mouse on consecutive presses.
+document.addEventListener('pointerdown', event => {
+    const mouse = event.pointerType === 'mouse';
+    document.documentElement.toggleAttribute('data-mouse', mouse);
+    document.documentElement.toggleAttribute('data-touch', !mouse);
+}, true);
+
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelector('.menu-btn')?.remove();
     const links = [

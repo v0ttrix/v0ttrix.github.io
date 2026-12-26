@@ -1,0 +1,25 @@
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+/* Controls should never select their labels, even on repeated clicks. */
+:is(a, button, summary, label, [role="button"], [role="tab"], img, canvas),
+html[data-touch] body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+@media (pointer: coarse) {
+    html:not([data-mouse]) body {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+}
+
+:is(input, textarea, [contenteditable]:not([contenteditable="false"])) {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+}
