@@ -440,7 +440,7 @@ section {
 }
 
 .experience-card li::before {
-    content: "▹";
+    content: "â–¹";
     position: absolute;
     left: 0;
     color: var(--accent-green);
@@ -1243,7 +1243,7 @@ body footer .footer-inner {
 
 /* Transparent search fields match the surrounding panels. */
 body #km-search {
-    /* Let the panel’s blurred background show through once. */
+    /* Let the panelâ€™s blurred background show through once. */
     background: transparent;
     border-color: rgba(255, 255, 255, .16);
     border-radius: 12px;
@@ -1529,18 +1529,31 @@ body .back-btn:active,
 .projects-page .app-expand-arrow { grid-column: 1 / -1; justify-self: center; margin: 0; color: #d6aa5b; line-height: 1; }
 
 /* App cards follow the reference card layout. */
-#phone-apps .projects-grid { align-items: start; }
-#phone-apps .app-accordion { padding: 20px; }
+:is(#phone-apps, #affiliations) .projects-grid { align-items: start; }
+:is(#phone-apps, #affiliations) .app-accordion { padding: 20px; }
 .app-card-heading { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
-#phone-apps .app-card-heading .app-icon { width: 54px; height: 54px; flex: none; margin: 0; top: 0; }
-#phone-apps .app-card-heading h3 { margin: 0 0 4px; font-size: 1rem; }
-#phone-apps .app-card-heading p { margin: 0 0 4px; font-size: .85rem; line-height: 1.4; }
-#phone-apps .app-card-heading .app-status { color: var(--accent-green); }
-#phone-apps .app-details { padding: 0; }
-#phone-apps .app-details-content { padding-top: 12px; }
+:is(#phone-apps, #affiliations) .app-card-heading .app-icon { width: 54px; height: 54px; flex: none; margin: 0; top: 0; }
+:is(#phone-apps, #affiliations) .app-card-heading h3 { margin: 0 0 4px; font-size: 1rem; }
+:is(#phone-apps, #affiliations) .app-card-heading p { margin: 0 0 4px; font-size: .85rem; line-height: 1.4; }
+:is(#phone-apps, #affiliations) .app-card-heading .app-status { color: var(--accent-green); }
+:is(#phone-apps, #affiliations) .app-details { padding: 0; }
+:is(#phone-apps, #affiliations) .app-details-content { padding-top: 12px; }
 
-.projects-page #phone-apps { padding-bottom: 25px; }
-.projects-page #projects { padding-top: 25px; }
+#affiliations .app-card-heading { align-items: center; }
+#affiliations .app-icon {
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 12px;
+    background: white;
+}
+#affiliations .app-icon img { width: 100%; height: 100%; object-fit: contain; }
+#affiliations img[src$="gryphon-aerospace.png"] { transform: scale(1.6); }
+#affiliations img[src$="google-developers.png"] { clip-path: inset(42% 43% 49%); transform: scale(6.5) translateY(3.5%); }
+#affiliations img[src$="aws.png"] { padding: 5px; }
+
+.projects-page :is(#phone-apps, #affiliations) { padding-bottom: 25px; }
+.projects-page :is(#phone-apps, #projects) { padding-top: 25px; }
 
 .certifications-page #certifications { padding-bottom: 25px; }
 .certifications-page #skills { padding-top: 25px; }
@@ -1736,17 +1749,17 @@ html[dir="rtl"] .startup-wordmark { direction: ltr; }
 }
 
 @media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
-    #experience, .projects-page #phone-apps, .certifications-page #certifications, .about-page #about, #my-business { padding-top: 40px; }
+    #experience, .projects-page :is(#phone-apps, #affiliations), .certifications-page #certifications, .about-page #about, #my-business { padding-top: 40px; }
 }
 
 @media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
-    #phone-apps .app-accordion { padding: 14px 16px; }
-    #phone-apps .app-card-heading { margin-bottom: 8px; gap: 12px; }
-    #phone-apps .app-summary-copy { gap: 0; min-width: 0; }
-    #phone-apps .app-card-heading h3 { margin-bottom: 2px; }
-    #phone-apps .app-card-heading p { margin-bottom: 2px; }
-    #phone-apps .app-details summary { padding-block: 8px; }
-    #phone-apps .projects-grid { row-gap: 12px; }
+    :is(#phone-apps, #affiliations) .app-accordion { padding: 14px 16px; }
+    :is(#phone-apps, #affiliations) .app-card-heading { margin-bottom: 8px; gap: 12px; }
+    :is(#phone-apps, #affiliations) .app-summary-copy { gap: 0; min-width: 0; }
+    :is(#phone-apps, #affiliations) .app-card-heading h3 { margin-bottom: 2px; }
+    :is(#phone-apps, #affiliations) .app-card-heading p { margin-bottom: 2px; }
+    :is(#phone-apps, #affiliations) .app-details summary { padding-block: 8px; }
+    :is(#phone-apps, #affiliations) .projects-grid { row-gap: 12px; }
 }
 
 @media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
@@ -1891,14 +1904,14 @@ body:has(.project-detail) .back-btn:active {
 /* Match the Education page's spacing across the main tabs on small screens. */
 @media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
     #experience > .container > .section-title,
-    .projects-page #phone-apps > .container > .section-title,
+    .projects-page :is(#phone-apps, #affiliations) > .container > .section-title,
     .about-page .about-heading > .section-title { margin-bottom: 18px; }
     body #experience .experience-grid { gap: 14px; }
-    .projects-page #phone-apps .projects-grid { row-gap: 14px; }
+    .projects-page :is(#phone-apps, #affiliations) .projects-grid { row-gap: 14px; }
     #experience { padding-bottom: 18px; }
     #experience + #references { padding-top: 19px; }
-    .projects-page #phone-apps { padding-bottom: 18px; }
-    .projects-page #projects { padding-top: 19px; }
+    .projects-page :is(#phone-apps, #affiliations) { padding-bottom: 18px; }
+    .projects-page :is(#phone-apps, #projects) { padding-top: 19px; }
     .about-page #about { padding-bottom: 18px; }
     .about-page #contact { padding-top: 19px; }
 }
