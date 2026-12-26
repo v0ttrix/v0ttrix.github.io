@@ -10,7 +10,7 @@ fs.copyFileSync('.world-build/license.md', '_site/virtual-tour/license.md');
 fs.copyFileSync('.virtual-tour-source/portfolio-return.css', '_site/virtual-tour/portfolio-return.css');
 // Keep the tour's portfolio pages on the same translations and resume as the main site.
 const portfolio = '_site/virtual-tour/portfolio';
-for (const file of ['pages', 'index.html', 'resume.pdf', 'style.css', 'nav.js', 'i18n.js', 'script.js', 'startup-carousel.js',
+for (const file of ['pages', 'index.html', 'resume.pdf', 'style.css', 'nav.js', 'i18n.js', 'script.js', 'startup-carousel.js', 'scrolling-strip.js',
     ...fs.readdirSync('_site').filter(name => /^locale-.*\.js$/.test(name))]) {
     fs.cpSync(path.join('_site', file), path.join(portfolio, file), { recursive: true });
 }

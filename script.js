@@ -76,25 +76,8 @@
     show(selected, image);
     let index = projects.indexOf(selected);
     let loading = false;
-    let paused = false;
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'project-playback';
-    stage.append(toggle);
-    function setPaused(value) {
-        paused = value;
-        title.classList.toggle('paused', value);
-        if (paused) {
-            cancelAnimationFrame(typingFrame);
-            title.textContent = currentTitle;
-        }
-        toggle.setAttribute('aria-label', value ? 'Play project slideshow' : 'Pause project slideshow');
-        toggle.textContent = String.fromCodePoint(value ? 0x25b6 : 0x23f8);
-    }
-    setPaused(paused);
-    toggle.addEventListener('click', () => setPaused(!paused));
     function canAdvance() {
-        return !paused && !document.hidden && !link.matches(':focus-visible');
+        return !document.hidden && !link.matches(':focus-visible');
     }
 
     setInterval(async () => {
@@ -417,7 +400,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // One image viewer for the whole site, matching the COIL photo overlay.
 document.addEventListener('DOMContentLoaded', () => {
     if (dialPreview) return;
-    const images = [...document.querySelectorAll('img:not(.resume-preview img, .km-logo img)')];
+    const images = [...document.querySelectorAll('img:not(.resume-preview img, .km-logo img, .affiliation-track img, .ambassador-flags img)')];
     if (!images.length) return;
     const viewer = document.createElement('dialog');
     viewer.className = 'image-viewer';
