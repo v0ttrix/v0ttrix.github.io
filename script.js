@@ -12,7 +12,15 @@
     let previous;
     try { previous = sessionStorage.getItem('hero-project'); } catch {}
     const choices = projects.filter(project => project.id !== previous);
-    const selected = choices[Math.floor(Math.random() * choices.length)];
+    let previewSlide;
+    if (window === window.top) {
+        try {
+            const id = sessionStorage.getItem('dial-home-slide');
+            sessionStorage.removeItem('dial-home-slide');
+            previewSlide = projects.find(project => project.id === id);
+        } catch {}
+    }
+    const selected = previewSlide || choices[Math.floor(Math.random() * choices.length)];
     const title = card.querySelector('.hero-project-title');
     const link = card.querySelector('a');
     const stage = document.createElement('div');
@@ -28,9 +36,10 @@
     title.setAttribute('aria-hidden', 'true');
 
     function show(project, photo) {
+        card.dataset.slide = project.id;
         photo.alt = project.alt;
         link.setAttribute('aria-label', link.textContent + ' ' + project.title);
-        const previousTitle = title.textContent;
+        const previousTitle = previewSlide && !currentTitle ? project.title : title.textContent;
         currentTitle = project.title;
         cancelAnimationFrame(typingFrame);
         const start = performance.now();

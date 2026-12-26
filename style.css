@@ -2029,3 +2029,116 @@ body :is(.btn, .back-btn, .startup-controls button, .skill-project-link):not(:di
     body .site-header .nav-strip .site-navigation { margin: 0; padding-block: 2px; gap: 2px; }
     body .site-header .site-navigation a { font-size: .875rem; padding: 7px 10px; }
 }
+
+/* Shared rotary navigation */
+#rotary-nav:not([open]), body .site-header .header-actions:empty { display: none; }
+body:has(.dial-trigger) { padding-top: 64px; }
+body .site-header .nav-inner, .dial-bar {
+    display: flex; align-items: center; flex-wrap: nowrap; gap: 12px;
+    padding: 0 clamp(12px, 4vw, 32px); height: 64px; min-height: 0;
+}
+.dial-trigger { display: grid; place-items: center; order: 4; margin-left: auto; flex: 0 0 42px; height: 42px; padding: 0;
+    border-radius: 50%; background: #30242c; border: 1px solid #ff8a1f; color: #ff8a1f; cursor: pointer; }
+.dial-trigger i, .dial-trigger i::before, .dial-trigger i::after {
+    display: block; width: 18px; height: 2px; border-radius: 2px; background: currentColor;
+}
+.dial-trigger i::before, .dial-trigger i::after { content: ""; transform: translateY(-6px); }
+.dial-trigger i::after { transform: translateY(4px); }
+.dial-bar i { background: transparent; }
+.dial-bar i::before { transform: rotate(45deg); }
+.dial-bar i::after { transform: translateY(-2px) rotate(-45deg); }
+html:has(#rotary-nav) { scrollbar-gutter: stable; }
+html:has(#rotary-nav[open]) { overflow: hidden; }
+body:has(#rotary-nav[open]) .site-header .dial-trigger { opacity: 0; }
+#rotary-nav {
+    position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
+    border: 0; padding: 0; margin: 0; color: #f7edf1; overflow: hidden;
+    background: transparent;
+}
+#rotary-nav::backdrop { background: transparent; }
+#rotary-nav::before, #rotary-nav::after {
+    content: ""; position: absolute; inset: var(--header-edge, 65px) 0 0 auto; width: min(100%, 720px);
+    pointer-events: none; z-index: -1;
+}
+#rotary-nav::before {
+    --dial-soft-edge: radial-gradient(ellipse 98% 76% at 100% 52%,
+        black 42%, rgba(0,0,0,.96) 65%, rgba(0,0,0,.82) 75%,
+        rgba(0,0,0,.48) 84%, rgba(0,0,0,.12) 94%, transparent 100%);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    -webkit-mask-image: var(--dial-soft-edge);
+    mask-image: var(--dial-soft-edge);
+}
+#rotary-nav::after {
+    background: radial-gradient(ellipse 98% 78% at 100% 52%,
+        #120d0ff5 10%, #120d0fd9 48%, #120d0fb5 68%, #120d0f60 82%,
+        #120d0f12 94%, #120d0f00 100%);
+}
+#rotary-nav[open] { display: grid; grid-template-rows: auto minmax(0,1fr); }
+.dial-bar { background: transparent; }
+.dial-bar .wordmark, .dial-bar .wordmark span { color: transparent; }
+.dial-bar .dial-trigger { position: absolute; left: var(--trigger-x); top: var(--trigger-y); width: 42px; }
+.dial-side { width: min(100%, 480px); justify-self: end; display: grid; min-height: 0;
+    grid-template-rows: auto minmax(0,1fr); padding-bottom: env(safe-area-inset-bottom); }
+.dial-row { display: grid; grid-template-columns: 1fr; align-items: center; justify-items: end; gap: 8px 16px;
+    padding: 12px 20px; color: #cebfd0; font: 12px monospace; }
+.dial-row .language-menu { grid-column: 1 / -1; font: 14px system-ui; }
+.dial-row .language-switch { padding: 8px 12px; border: 1px solid #64525e; border-radius: 8px; background: #30242c; }
+.dial-row .language-options { max-height: min(480px, calc(100dvh - 190px)); overscroll-behavior: contain; }
+.dial-item[aria-pressed=true] small { color: #ff526c; }
+.dial-sound { cursor: pointer; border-radius: 8px; padding: 10px 16px; font: 600 14px system-ui;
+    color: var(--accent-cyan); background: #30242c; border: 1px solid #64525e; }
+.dial-sound[aria-pressed=false] { color: #cec2cd; }
+.dial-stage { transform-origin: center right; position: relative; align-self: center; height: 100%; max-height: 630px; min-height: 0;
+    touch-action: none; user-select: none; cursor: grab; }
+@media (min-height: 501px) {
+    .dial-stage { bottom: clamp(16px, 4dvh, 40px); }
+}
+.dial-stage:active { cursor: grabbing; }
+.dial-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: #72537388; fill: none; pointer-events: none; }
+.dial-confirm {
+    position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+    width: 52px; height: 52px; background: transparent; border: 0; cursor: pointer;
+}
+#rotary-nav.dial-closing { pointer-events: none; }
+#rotary-nav.dial-closing::before, #rotary-nav.dial-closing::after,
+#rotary-nav.dial-closing .dial-row, #rotary-nav.dial-closing .dial-bar {
+    opacity: 0;
+    transition: opacity 240ms ease-in-out;
+}
+.dial-notch { position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+    width: 9px; height: 22px; border: 2px solid #ff8a1f; border-left: none; }
+.dial-notch::before { content: ""; position: absolute; top: 8px; right: 6px; width: 14px; height: 2px; background: #ff8a1f; }
+.dial-item { position: absolute; display: flex; gap: 10px; align-items: center; justify-content: end;
+    transform-origin: right center; cursor: pointer; padding: 0 6px; min-height: 48px; max-width: 60%;
+    color: #fff; background: transparent; border: none; font: 700 clamp(19px, 6vw, 29px)/1.15 system-ui;
+    text-shadow: 0 1px 5px #100818, 0 0 16px #100818; overflow-wrap: anywhere; }
+.dial-item small { font: 13px monospace; }
+.dial-item[aria-pressed=true] { color: var(--accent-cyan); }
+#rotary-nav :focus-visible { outline: 2px solid #ffad58; outline-offset: 2px; }
+@media (max-height: 500px) {
+    .dial-side { grid-template-rows: 1fr; }
+    .dial-row { position: absolute; left: 0; top: 64px; z-index: 2; flex-direction: column; padding: 8px; display: flex; }
+    .dial-row .language-options { position: fixed; inset: 70px auto auto 10px; max-height: calc(100dvh - 80px); }
+    .dial-stage { width: 80%; justify-self: end; }
+    .dial-item { min-height: 36px; font-size: 19px; }
+}
+#rotary-nav .dial-previews {
+    clip-path: inset(var(--header-edge, 65px) 0 0);
+    position: absolute; inset: 0; z-index: -2; pointer-events: none;
+}
+/* Swap previews in one paint so the underlying page never shows between them. */
+.dial-previews iframe {
+    position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+    background: #120d0f; opacity: 0; transition: none;
+}
+
+/* Blend the live dial preview into the destination on same-origin navigation. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) {
+    animation-duration: 260ms;
+    animation-timing-function: ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+}
