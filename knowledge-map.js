@@ -268,6 +268,89 @@
   }
 ];
 
+  const professors = {
+    "Structure and Application of Microcomputers": ["Gary Grewal"],
+    "Computer Systems Architecture Fundamentals": ["Emilio Verdugo Paredes"],
+    "Electronics Engineering Skills": ["Jane Carr"],
+    "Digital Electronics I": ["Hameed Al-Aubodah"],
+    "DC Circuits": ["Hameed Al-Aubodah"],
+    "Electronics II": ["Michael Toll"],
+    "Microprocessors": ["Nancy Nelson"],
+    "Power Electronics": ["Harprit Randhawa"],
+    "Embedded Systems": ["Jane Carr"],
+    "Operating Systems I": ["Iuliia Kotseruba"],
+    "Computer Networks": ["Elliott Coleshill", "Sajid Marhon"],
+    "Database Systems and Concepts": ["Ritu Chaturvedi"],
+    "Cloud Computing": ["Edward Sykes"],
+    "Computer Security Foundations": ["Hassan Khan"],
+    "Introduction to Cryptography": ["Charlie Obimbo"],
+    "Operating Systems and Security Fundamentals": ["Sukhjit Singh Sehra"],
+    "Introduction to Database Systems": ["Kamaljeet Batra"],
+    "Project IV \u2013 Mobile and Networked Environments": ["Elliott Coleshill"],
+    "Mobile and Networked Systems": ["Elliott Coleshill"],
+    "Computer Networking": ["Michael Phillips"],
+    "Principles of Telecommunication Systems": ["Michael Toll"],
+    "Transmission Lines": ["Michael Toll"],
+    "Programming": ["Ritu Chaturvedi"],
+    "Intermediate Programming": ["Ritu Chaturvedi"],
+    "Object Oriented Programming": ["Akrem El-Ghazal", "Fei Song"],
+    "Data Structures": ["Elliott Coleshill", "Yan Yan"],
+    "Analysis and Design of Computer Algorithms": ["Daniel Gabri\u0107"],
+    "Theory of Computation": ["Daniel Gabri\u0107"],
+    "Compilers": ["Fei Song"],
+    "Parallel Programming": ["Denis Nikitenko"],
+    "Introduction to Intelligent Systems": ["Kelly Moylan"],
+    "Systems Programming": ["Andrew Hamilton-Wright"],
+    "Data Science": ["Neil Bruce"],
+    "Image Processing and Vision": ["Amirhossein Sabour"],
+    "Computational Intelligence": ["Yang Xiang"],
+    "Programming Principles": ["Steven Hendrikse"],
+    "Data Structures and Algorithms": ["Kamaljeet Batra"],
+    "Programming I": ["Ignac Kolenko"],
+    "Software Systems Development and Integration": ["Denis Nikitenko"],
+    "System Analysis and Design in Applications": ["Daniel Gillis"],
+    "Software Engineering": ["Denis Nikitenko"],
+    "System Modeling and Simulation": ["Sajid Marhon"],
+    "Software Reliability and Testing": ["Edward Sykes"],
+    "Computer Science Project": ["Iuliia Kotseruba"],
+    "Software Engineering Fundamentals": ["Petros Spachos"],
+    "Project I \u2013 Software Implementation and Unit Testing": ["Ulisses Telemaco Neto"],
+    "User Experience Design": ["Prashanth Cheluvasai Ranga"],
+    "Software Quality I \u2013 Testing Tools and Methodologies": ["Russell Foubert"],
+    "Systems Analysis and Design": ["Akrem El-Ghazal"],
+    "Software Design Techniques": ["Akrem El-Ghazal"],
+    "Software Quality II \u2013 User Experience Evaluation": ["Karina Arrambide"],
+    "User Interface Design": ["Ali Tehrani"],
+    "Discrete Structures in Computing I": ["Joe Sawada"],
+    "Calculus I": ["Kimberly Levere"],
+    "Discrete Structures in Computing II": ["Joe Sawada"],
+    "Linear Algebra I": ["Rajesh Pereira"],
+    "Statistics I": ["Jeremy Balka"],
+    "Abstract Algebra": ["Peter Kim"],
+    "Calculus II": ["Kimberly Levere"],
+    "Statistics II": ["Zeny Feng"],
+    "Linear Algebra II": ["David Kribs"],
+    "Applied Regression Analysis": ["Jeremy Balka"],
+    "Experimental Design": ["Gary Umphrey"],
+    "Linear Algebra and Discrete Mathematics": ["Sunita Thakur"],
+    "Probability and Statistics": ["Emilio Verdugo Paredes"],
+    "Mathematics I (Electronics)": ["Mehrdad Hajivandi"],
+    "Technical Calculus I": ["Jerzy Bulik"],
+    "DSP Applications I": ["Michael Phillips"],
+    "DSP Applications II": ["Michael Phillips"],
+    "Ethics": ["Patricia Sheridan"],
+    "War and Society": ["William Cormack"],
+    "Ethics of Artificial Intelligence": ["Joshua Skorburg"],
+    "Scientific and Technical Communications": ["Suzanne Rintoul"],
+    "Project II \u2013 Team Based Software Development": ["Elliott Coleshill"],
+    "Group Dynamics": ["Laura Quirk"],
+    "Project III \u2013 Software Development Life Cycle": ["Russell Foubert"],
+    "Advanced Technical Communication": ["Alec Follett"],
+    "College Reading & Writing Across Contexts": ["Timothy Main"],
+    "Microeconomics": ["Kalpesh Kotecha"],
+    "Macroeconomics": ["Kalpesh Kotecha"]
+  };
+
   const map = document.querySelector('#knowledge-map');
   const board = map.querySelector('.km-branches');
   const core = board.querySelector('.km-core');
@@ -399,7 +482,10 @@
       courseArea.append(button);
       enableDrag(node, () => {
         caption.classList.remove('km-hint');
-        caption.textContent = course;
+        const names = professors[course];
+        caption.textContent = names
+          ? course + '\nTaught by ' + names.map(name => 'Professor ' + name).join(' and ')
+          : course;
         wake();
         courseNodes.forEach(item => item.button.setAttribute('aria-pressed', String(item === node)));
       });
