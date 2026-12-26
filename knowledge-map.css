@@ -140,3 +140,5 @@
     overflow-wrap: anywhere;
   }
 }
+
+@media (hover: hover) and (pointer: fine) { .km-caption { display: none; } }
