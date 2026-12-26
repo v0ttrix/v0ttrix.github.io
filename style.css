@@ -1209,13 +1209,26 @@ body .virtual-tour {
     }
 }
 
-/* Center the footer content on a transparent black surface. */
+/* Fade the footer glass into the page above it. */
 body footer {
-    background: rgba(0, 0, 0, .28);
-    border-top: 1px solid rgba(255, 255, 255, .16);
+    position: relative;
+    isolation: isolate;
+    background: transparent;
+    border-top: 0;
     text-align: center;
-    -webkit-backdrop-filter: blur(2px);
-    backdrop-filter: blur(2px);
+}
+body footer::before {
+    content: "";
+    position: absolute;
+    inset: -24px 0 0;
+    z-index: -1;
+    background: rgba(0, 0, 0, .28);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    --glass-fade: linear-gradient(transparent, #0002 15px, #0009 33px, #000 60px);
+    -webkit-mask-image: var(--glass-fade);
+    mask-image: var(--glass-fade);
+    pointer-events: none;
 }
 body footer .footer-inner {
     display: flex;
@@ -2040,6 +2053,30 @@ body :is(.btn, .back-btn, .startup-controls button, .skill-project-link):not(:di
 /* Shared rotary navigation */
 #rotary-nav:not([open]), body .site-header .header-actions:empty { display: none; }
 body:has(.dial-trigger) { padding-top: 64px; }
+body:has(.dial-trigger) .site-header {
+    background: transparent;
+    border-bottom: 0;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    isolation: isolate;
+}
+body:has(.dial-trigger) .site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -64px;
+    z-index: -1;
+    background: rgba(0, 0, 0, .28);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    --glass-fade: linear-gradient(to bottom, #000 0 40px,
+        #000e 52px, #000a 70px, #0005 90px, #0001 110px, transparent 124px);
+    -webkit-mask-image: var(--glass-fade);
+    mask-image: var(--glass-fade);
+    pointer-events: none;
+}
+body:has(.dial-trigger) .site-header .nav-inner {
+    view-transition-name: portfolio-header;
+}
 body .site-header .nav-inner, .dial-bar {
     display: flex; align-items: center; flex-wrap: nowrap; gap: 12px;
     padding: 0 clamp(12px, 4vw, 32px); height: 64px; min-height: 0;
@@ -2056,7 +2093,7 @@ body .site-header .nav-inner, .dial-bar {
 .dial-bar i::after { transform: translateY(-2px) rotate(-45deg); }
 html:has(#rotary-nav) { scrollbar-gutter: stable; }
 html:has(#rotary-nav[open]) { overflow: hidden; }
-body:has(#rotary-nav[open]) .site-header .dial-trigger { opacity: 0; }
+body:has(#rotary-nav[open]:not(.dial-navigating)) .site-header .dial-trigger { opacity: 0; }
 #rotary-nav {
     position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none;
     border: 0; padding: 0; margin: 0; color: #f7edf1; overflow: hidden;
@@ -2068,48 +2105,81 @@ body:has(#rotary-nav[open]) .site-header .dial-trigger { opacity: 0; }
     pointer-events: none; z-index: -1;
 }
 #rotary-nav::before {
-    --dial-soft-edge: radial-gradient(ellipse 98% 76% at 100% 52%,
-        black 42%, rgba(0,0,0,.96) 65%, rgba(0,0,0,.82) 75%,
-        rgba(0,0,0,.48) 84%, rgba(0,0,0,.12) 94%, transparent 100%);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
+    --dial-soft-edge: radial-gradient(ellipse 78% 70% at 73% 29%,
+        black 36%, rgba(0,0,0,.76) 57%, rgba(0,0,0,.20) 81%, transparent 100%);
+    -webkit-backdrop-filter: blur(24px);
+    backdrop-filter: blur(24px);
     -webkit-mask-image: var(--dial-soft-edge);
     mask-image: var(--dial-soft-edge);
 }
 #rotary-nav::after {
-    background: radial-gradient(ellipse 98% 78% at 100% 52%,
-        #120d0ff5 10%, #120d0fd9 48%, #120d0fb5 68%, #120d0f60 82%,
-        #120d0f12 94%, #120d0f00 100%);
+    background: radial-gradient(ellipse 78% 70% at 73% 29%,
+        rgba(0,0,0,.28) 30%, rgba(0,0,0,.12) 61%, transparent 100%);
 }
 #rotary-nav[open] { display: grid; grid-template-rows: auto minmax(0,1fr); }
 .dial-bar { background: transparent; }
 .dial-bar .wordmark, .dial-bar .wordmark span { color: transparent; }
-.dial-bar .dial-trigger { position: absolute; left: var(--trigger-x); top: var(--trigger-y); width: 42px; }
+.dial-bar .dial-trigger { position: absolute; left: var(--trigger-x); top: var(--trigger-y); width: 42px; z-index: 3; }
+.dial-bar i, .dial-bar i::before, .dial-bar i::after { transition: transform 240ms ease, background-color 240ms ease; }
+#rotary-nav.dial-closing .dial-bar i { background: currentColor; }
+#rotary-nav.dial-closing .dial-bar i::before { transform: translateY(-6px); }
+#rotary-nav.dial-closing .dial-bar i::after { transform: translateY(4px); }
 .dial-side { width: min(100%, 480px); justify-self: end; display: grid; min-height: 0;
-    grid-template-rows: auto minmax(0,1fr); padding-bottom: env(safe-area-inset-bottom); }
+    grid-template-rows: minmax(0,1fr); padding-bottom: env(safe-area-inset-bottom); }
 .dial-row { display: grid; grid-template-columns: 1fr; align-items: center; justify-items: end; gap: 8px 16px;
+    position: absolute; right: env(safe-area-inset-right, 0px); bottom: env(safe-area-inset-bottom, 0px); z-index: 2;
     padding: 12px 20px; color: #cebfd0; font: 12px monospace; }
 .dial-row .language-menu { grid-column: 1 / -1; font: 14px system-ui; }
 .dial-row .language-switch { padding: 8px 12px; border: 1px solid #64525e; border-radius: 8px; background: #30242c; }
-.dial-row .language-options { max-height: min(480px, calc(100dvh - 190px)); overscroll-behavior: contain; }
-.dial-item[aria-pressed=true] small { color: #ff526c; }
+.dial-row .language-options { inset: auto 0 calc(100% + 12px) auto; max-height: min(480px, calc(100dvh - 190px)); overscroll-behavior: contain; }
+.dial-item[aria-pressed=true] small { color: var(--accent-green); }
 .dial-sound { cursor: pointer; border-radius: 8px; padding: 10px 16px; font: 600 14px system-ui;
     color: var(--accent-cyan); background: #30242c; border: 1px solid #64525e; }
 .dial-sound[aria-pressed=false] { color: #cec2cd; }
 .dial-stage { transform-origin: center right; position: relative; align-self: center; height: 100%; max-height: 630px; min-height: 0;
     touch-action: none; user-select: none; cursor: grab; }
-@media (min-height: 501px) {
-    .dial-stage { bottom: clamp(16px, 4dvh, 40px); }
+#rotary-nav {
+    &::before, &::after {
+        inset: 0 0 auto auto;
+        width: min(100%, 510px);
+        height: min(340px, 75dvh);
+    }
+    .dial-stage {
+        --dial-height: min(630px, 70dvh);
+        position: fixed;
+        right: calc(100vw - var(--trigger-x) - 21px);
+        top: calc(var(--trigger-y) + 21px - var(--dial-height) / 2 - var(--dial-lift, 8px));
+        width: min(480px, 90vw, 90dvh);
+        height: var(--dial-height);
+        bottom: auto;
+        rotate: -45deg;
+    }
+    .dial-stage .dial-item, .dial-stage .dial-confirm { rotate: 45deg; }
+    .dial-stage .dial-confirm { display: none; }
+}
+@media (max-width: 650px) {
+    #rotary-nav::before, #rotary-nav::after {
+        width: min(100%, 395px);
+        height: min(250px, 65dvh);
+    }
+    #rotary-nav .dial-stage {
+        --dial-height: min(450px, 50dvh);
+        --dial-lift: 20px;
+        width: min(345px, 65vw, 65dvh);
+    }
+}
+@media (max-width: 850px), (max-height: 500px) {
+    #rotary-nav .dial-item { font-size: clamp(17px, 5vw, 24px); }
 }
 .dial-stage:active { cursor: grabbing; }
 .dial-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: #72537388; fill: none; pointer-events: none; }
+.dial-stage svg > circle { display: none; }
 .dial-confirm {
     position: absolute; right: 0; top: 50%; transform: translateY(-50%);
     width: 52px; height: 52px; background: transparent; border: 0; cursor: pointer;
 }
-#rotary-nav.dial-closing { pointer-events: none; }
 #rotary-nav.dial-closing::before, #rotary-nav.dial-closing::after,
-#rotary-nav.dial-closing .dial-row, #rotary-nav.dial-closing .dial-bar {
+#rotary-nav.dial-closing .dial-row {
     opacity: 0;
     transition: opacity 240ms ease-in-out;
 }
@@ -2124,11 +2194,7 @@ body:has(#rotary-nav[open]) .site-header .dial-trigger { opacity: 0; }
 .dial-item[aria-pressed=true] { color: var(--accent-cyan); }
 #rotary-nav :focus-visible { outline: 2px solid #ffad58; outline-offset: 2px; }
 @media (max-height: 500px) {
-    .dial-side { grid-template-rows: 1fr; }
-    .dial-row { position: absolute; left: 0; top: 64px; z-index: 2; flex-direction: column; padding: 8px; display: flex; }
-    .dial-row .language-options { position: fixed; inset: 70px auto auto 10px; max-height: calc(100dvh - 80px); }
-    .dial-stage { width: 80%; justify-self: end; }
-    .dial-item { min-height: 36px; font-size: 19px; }
+    .dial-item { min-height: 36px; }
 }
 #rotary-nav .dial-previews {
     clip-path: inset(var(--header-edge, 65px) 0 0);
@@ -2146,6 +2212,9 @@ body:has(#rotary-nav[open]) .site-header .dial-trigger { opacity: 0; }
     animation-duration: 260ms;
     animation-timing-function: ease-in-out;
 }
+::view-transition-group(portfolio-header),
+::view-transition-new(portfolio-header) { animation: none; }
+::view-transition-old(portfolio-header) { display: none; }
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }

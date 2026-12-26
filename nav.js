@@ -63,7 +63,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const sound = dialog.querySelector('.dial-sound');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const wrap = n => ((n % items.length) + items.length) % items.length;
-    const stepAngle = 24;
+    const stepAngle = 14;
     const distanceTo = i => wrap(i - offset + 2.5) - 2.5;
     let offset, target, selected, gesture, audio;
     // Keep the original page and its scroll position intact while browsing the dial.
@@ -138,11 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
         osc.start(t);
         osc.stop(t + .025);
     }
-    function render(animateRing = false) {
-        // On the left edge of the circle, negative rotation moves the ticks down.
-        // Tween discrete inputs only. Dragging already supplies intermediate angles.
-        ring.style.transition = animateRing && !reduced.matches
-            ? 'transform 180ms cubic-bezier(.2,.65,.35,1)' : 'none';
+    function render() {
         ring.style.transform = `translate(430px, 280px) rotate(${-stepAngle * offset}deg)`;
         const next = wrap(Math.round(offset));
         if (selected !== next) {
@@ -156,21 +152,46 @@ document.addEventListener('DOMContentLoaded', () => {
             const angle = d * Math.PI * stepAngle / 180;
             item.style.top = (50 + 38.4 * Math.sin(angle)) + '%';
             item.style.right = (6 + 31 * Math.cos(angle)) + '%';
-            item.style.transform = 'translateY(-50%) scale(' + (1 - .14 * Math.abs(d)) + ')';
+            // The selected label reaches full size at the center of the dial.
+            const distance = Math.abs(d);
+            const scale = 1 - Math.min(distance, 1) * .47
+                - Math.max(0, distance - 1) * (d < 0 ? .08 : .06);
+            item.style.transform = `translateY(-50%) scale(${scale})`;
             item.style.opacity = Math.min(1 - .16 * Math.abs(d), (3 - Math.abs(d - .5)) * 2);
             item.setAttribute('aria-pressed', String(i === selected));
         });
     }
+    let rollFrame;
     function snap(to) {
-        offset = target = to;
-        render(true);
+        cancelAnimationFrame(rollFrame);
+        target = to;
+        if (reduced.matches) {
+            offset = target;
+            render();
+            return;
+        }
+        const from = offset;
+        const start = performance.now();
+        function roll(now) {
+            const progress = Math.min(1, (now - start) / 200);
+            offset = from + (to - from) * (1 - (1 - progress) ** 3);
+            render();
+            if (progress < 1) rollFrame = requestAnimationFrame(roll);
+        }
+        rollFrame = requestAnimationFrame(roll);
     }
-    const tucked = { transform: 'translateX(18%) scale(.08)', opacity: 0 };
+    const tucked = { transform: 'scale(.08)', opacity: 0 };
     const expanded = { transform: 'none', opacity: 1 };
-    let opening, closing, fade;
+    let opening, closing;
     function dismiss(destination) {
-        if (closing) return;
-        requested = destination;
+        if (dialog.classList.contains('dial-closing')) return;
+        const destinationPreview = destination && cache.get(destination);
+        // Commit to one frame. A late iframe load must not swap the page during closing.
+        requested = null;
+        if (destinationPreview?.dataset.ready) reveal(destinationPreview);
+        cancelAnimationFrame(rollFrame);
+        dialog.classList.toggle('dial-navigating', Boolean(destination));
+        dialog.classList.add('dial-closing');
         const finish = () => {
             if (!destination) return dialog.close();
             // Keep the preview painted until the new document takes over.
@@ -182,12 +203,13 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             location.assign(destination);
         };
-        if (reduced.matches) return finish();
-        fade?.cancel();
-        dialog.classList.add('dial-closing');
+        if (reduced.matches || (destination && visible !== destinationPreview)) return finish();
+        const current = getComputedStyle(stage);
+        const from = {transform: current.transform, opacity: current.opacity};
+        opening?.cancel();
         if (!destination) previews.animate([{opacity: 1}, {opacity: 0}], {duration: 240, fill: 'forwards'});
-        closing = stage.animate([expanded, tucked], {
-            duration: 240, easing: 'cubic-bezier(.55,0,.85,.45)', fill: 'forwards'
+        closing = stage.animate([from, tucked], {
+            duration: 240, easing: 'ease-in-out', fill: 'forwards'
         });
         closing.onfinish = finish;
     }
@@ -213,11 +235,8 @@ document.addEventListener('DOMContentLoaded', () => {
         preparePreviews();
         alignDialHeader();
         if (!reduced.matches) {
-            fade = dialog.animate([{ opacity: 0 }, { opacity: 1 }], {
-                duration: 390, easing: 'ease-out'
-            });
             opening = stage.animate([tucked, expanded], {
-                duration: 390, easing: 'cubic-bezier(.2,1.24,.36,1)'
+                duration: 300, easing: 'ease-out'
             });
         }
         trigger.setAttribute('aria-expanded', 'true');
@@ -230,7 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const destination = sections[wrap(Math.round(target))][1];
         dismiss(destination === path || (destination === '/' && path === '/index.html') ? null : destination);
     }
-    dialog.querySelector('.dial-trigger').onclick = confirmSelection;
+    dialog.querySelector('.dial-trigger').onclick = () => dismiss();
     stage.querySelector('.dial-confirm').onclick = confirmSelection;
     dialog.onclick = e => {
         if (e.target.closest('button, a, .language-menu')) return;
@@ -238,9 +257,9 @@ document.addEventListener('DOMContentLoaded', () => {
         confirmSelection();
     };
     dialog.onclose = () => {
-        dialog.classList.remove('dial-closing');
+        dialog.classList.remove('dial-closing', 'dial-navigating');
         previews.getAnimations().forEach(animation => animation.cancel());
-        fade?.cancel();
+        cancelAnimationFrame(rollFrame);
         opening?.cancel();
         closing?.cancel();
         closing = null;
@@ -251,7 +270,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     dialog.querySelector('.dial-row').prepend(languageMenu);
     document.addEventListener('portfolio-language-change', () => {
-        if (!dialog.open) return;
+        if (!dialog.open || dialog.classList.contains('dial-closing')) return;
         clearPreviews();
         preview(sections[selected][1]);
         preparePreviews();
@@ -292,6 +311,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, {passive:false});
     stage.onpointerdown = e => {
         if (e.target.closest('.dial-confirm') || !e.isPrimary || e.button !== 0) return;
+        cancelAnimationFrame(rollFrame);
         gesture = {id:e.pointerId, y:e.clientY, offset, moved:false};
     };
     stage.onpointermove = e => {
