@@ -1,4 +1,4 @@
-// Pick a project for the homepage card, avoiding the previous pick when possible.
+// Rotate featured projects, avoiding a repeat on refresh.
 (() => {
     const card = document.getElementById('hero-project');
     if (!card) return;
@@ -13,14 +13,95 @@
     try { previous = sessionStorage.getItem('hero-project'); } catch {}
     const choices = projects.filter(project => project.id !== previous);
     const selected = choices[Math.floor(Math.random() * choices.length)];
-    const image = card.querySelector('img');
-    image.src = selected.image;
-    image.alt = selected.alt;
-    card.querySelector('.hero-project-title').textContent = selected.title;
+    const title = card.querySelector('.hero-project-title');
     const link = card.querySelector('a');
-    link.href = selected.href;
+    const stage = document.createElement('div');
+    stage.className = 'project-slides';
+    let image = card.querySelector('img');
+    image.before(stage);
+    stage.append(image);
     link.textContent = 'View project ' + String.fromCodePoint(0x2197);
-    try { sessionStorage.setItem('hero-project', selected.id); } catch {}
+
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let typingFrame;
+    let currentTitle = '';
+    title.setAttribute('aria-hidden', 'true');
+
+    function show(project, photo) {
+        photo.alt = project.alt;
+        link.setAttribute('aria-label', link.textContent + ' ' + project.title);
+        const previousTitle = title.textContent;
+        currentTitle = project.title;
+        cancelAnimationFrame(typingFrame);
+        const start = performance.now();
+        function type(now) {
+            const elapsed = Math.max(0, now - start);
+            if (motion.matches || elapsed >= 1600) {
+                title.textContent = currentTitle;
+                return;
+            }
+            const text = elapsed < 500
+                ? previousTitle.slice(0, Math.ceil(previousTitle.length * (1 - elapsed / 500)))
+                : currentTitle.slice(0, Math.floor(currentTitle.length * Math.max(0, elapsed - 600) / 1000));
+            if (title.textContent !== text) title.textContent = text;
+            typingFrame = requestAnimationFrame(type);
+        }
+        if (currentTitle === previousTitle) title.textContent = currentTitle;
+        else type(start);
+        link.href = project.href;
+        try { sessionStorage.setItem('hero-project', project.id); } catch {}
+    }
+
+    image.src = selected.image;
+    show(selected, image);
+    let index = projects.indexOf(selected);
+    let loading = false;
+    let paused = false;
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'project-playback';
+    stage.append(toggle);
+    function setPaused(value) {
+        paused = value;
+        title.classList.toggle('paused', value);
+        if (paused) {
+            cancelAnimationFrame(typingFrame);
+            title.textContent = currentTitle;
+        }
+        toggle.setAttribute('aria-label', value ? 'Play project slideshow' : 'Pause project slideshow');
+        toggle.textContent = String.fromCodePoint(value ? 0x25b6 : 0x23f8);
+    }
+    setPaused(paused);
+    toggle.addEventListener('click', () => setPaused(!paused));
+    function canAdvance() {
+        return !paused && !document.hidden && !link.matches(':focus-visible');
+    }
+
+    setInterval(async () => {
+        if (loading || !canAdvance()) return;
+        loading = true;
+        index = (index + 1) % projects.length;
+        const project = projects[index];
+        const next = new Image();
+        next.src = project.image;
+        try {
+            await next.decode();
+        } catch {
+            return; // Keep the current project if this image cannot load.
+        } finally {
+            loading = false;
+        }
+        if (!canAdvance()) return;
+        const old = image;
+        old.setAttribute('aria-hidden', 'true');
+        show(project, next);
+        old.after(next);
+        image = next;
+        const fade = next.animate([{ opacity: 0 }, { opacity: 1 }], {
+            duration: motion.matches ? 0 : 1600, easing: 'ease-in-out'
+        });
+        fade.onfinish = fade.oncancel = () => old.remove();
+    }, 5000);
 })();
 
 // Palette and stops are refreshed from the pinned world's DayCycles.js at build time.

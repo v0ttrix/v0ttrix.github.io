@@ -5,7 +5,7 @@
   margin: auto;
   width: 100%;
   max-width: 820px;
-  height: 390px;
+
   container-type: inline-size;
 }
 .km-branches button {
@@ -43,13 +43,17 @@
   cursor: grab;
 }
 .km-node small { color: var(--accent-cyan); font-size: .82em; font-weight: 500; }
-.km-branches .km-reset {
-  top: 50%;
-  left: 50%;
-  width: 48px;
-  height: 48px;
-  font-size: 1.6rem;
-  color: var(--accent-cyan);
+.km-core {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: clamp(58px, 13cqw, 96px);
+  pointer-events: none;
+  filter: drop-shadow(0 0 5px #ff681c70);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .km-core { animation: km-spin 22s linear infinite; }
+  @keyframes km-spin { to { transform: rotate(-1turn); } }
 }
 .km-wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .km-branches button:is(:hover,:focus-visible,.dragging,.km-target) {
@@ -60,9 +64,7 @@
 .km-branches .dragging { cursor: grabbing; z-index: 2; }
 .km-project { border-top: 1px solid #ffffff33; margin-top: 20px; padding-top: 16px; }
 .km-project p { color: #ccc7d0; margin: 8px 0 14px; }
-@media(max-width: 650px) {
-  .km-branches { height: clamp(390px, 110vw, 520px); }
-}
+
 @media(prefers-reduced-motion: no-preference) {
   .km-node { transition: box-shadow .2s; }
   @keyframes km-open { from { opacity: 0; transform: scale(.93); } }
@@ -77,16 +79,60 @@
 .km-node[aria-pressed="true"] small { color: var(--accent-cyan); }
 
 @media (max-width: 550px) {
-  .km-branches, .km-course-graph { height: clamp(350px, 105vw, 440px); }
+
   .km-branches .km-node {
     width: clamp(85px, 29cqw, 115px);
     font-size: clamp(.7rem, 3.4cqw, .9rem);
   }
 }
 .km-course-graph[hidden], .km-branches[hidden] { display: none; }
-.km-course-graph { display: grid; grid-template-rows: 40px 1fr 54px; }
+.km-branches, .km-course-graph { height: clamp(440px, 63vw, 690px); }
+.km-course-graph { display: grid; grid-template-rows: auto minmax(0, 1fr) 3.25rem; row-gap: 12px; }
 .km-course-header { display: flex; align-items: center; justify-content: space-between; }
-.km-course-header h3 { font-size: .95rem; }
+#km-course-title {
+  margin: 0;
+  position: absolute;
+  inset-block-start: var(--title-center, 46px);
+  transform: translateY(-50%);
+  inset-inline-end: 0;
+  z-index: 2;
+  padding-block: clamp(12px, 1.4vw, 18px);
+  padding-inline: clamp(26px, 3vw, 40px) clamp(18px, 2vw, 28px);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 10px 50%);
+  background: rgba(217, 31, 57, .22);
+  box-shadow: inset 0 0 0 1px rgba(255, 51, 68, .85);
+  color: #ff4a60;
+  font-family: inherit;
+  font-size: clamp(.95rem, 1.6vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+html[dir="rtl"] #km-course-title {
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%);
+}
+@media (max-width: 650px) {
+  /* Both prompts share a row sized to the taller text at this width. */
+  .km-glass > p {
+    display: grid;
+    grid-template-areas: "prompt";
+  }
+  .km-glass > p > span,
+  .km-glass > p::after { grid-area: prompt; }
+  .km-glass > p::after {
+    content: attr(data-alternate);
+    visibility: hidden;
+  }
+  #km-course-title {
+    max-width: 35%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    padding-inline-start: 18px;
+    font-size: clamp(.8rem, 3.4vw, .95rem);
+  }
+}
+.km-course-header .km-back { flex-shrink: 0; }
 .km-course-graph button {
   cursor: pointer;
   background: rgba(0, 0, 0, .22);
@@ -96,14 +142,18 @@
   font: inherit;
 }
 .km-course-graph .km-back { border-radius: 24px; padding: 8px 10px; color: var(--accent-cyan); font-size: .85rem; }
+/* Course bubbles can travel across the entire card. */
+.km-glass { position: relative; overflow: clip; }
 .km-course-nodes { position: relative; min-height: 0; }
 .km-course-nodes .km-course-node {
   position: absolute;
   transform: translate(-50%,-50%);
-  width: max(56px, var(--label-width) + 2em);
+  box-sizing: border-box;
+  padding: 0 calc(var(--size) * .07);
   aspect-ratio: 1;
-  height: auto;
-  font-size: clamp(12px, calc(var(--size) * .21), 18px);
+  height: var(--size);
+  width: var(--size);
+  font-size: clamp(10px, calc(var(--size) * .18), 16px);
   font-weight: 600;
   touch-action: none;
   user-select: none;
@@ -123,22 +173,20 @@
 .km-caption { color: var(--accent-green); display: grid; place-items: center; text-align: center; font-size: .84rem; line-height: 1.25; }
 @media (prefers-reduced-motion: no-preference) {
   .km-course-node { animation: km-pop .32s var(--delay) backwards; }
-  @keyframes km-pop { from { opacity: 0; scale: .25; } }
+  @keyframes km-pop { from { opacity: 0; transform: translate(-50%, -50%) scale(.25); } }
 }
 
-@media (min-width: 551px) {
-  .km-course-graph { height: clamp(440px, 58vw, 640px); }
-}
 @media (min-width: 768px) {
-  .km-course-graph { height: clamp(560px, 63vw, 690px); }
+  .km-branches, .km-course-graph { min-height: 560px; }
   .km-course-nodes .km-course-node {
-    width: var(--size);
-    padding: calc(var(--size) * .085);
-    font-size: clamp(.72rem, 1.2vw, .95rem);
+
+    font-size: clamp(.7rem, calc(var(--size) * .102), .95rem);
     line-height: 1.12;
     text-wrap: balance;
     overflow-wrap: anywhere;
   }
 }
 
-@media (hover: hover) and (pointer: fine) { .km-caption { display: none; } }
+@media (hover: hover) and (pointer: fine) {
+  .km-caption.km-hint { visibility: hidden; }
+}
