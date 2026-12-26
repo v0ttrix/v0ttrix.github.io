@@ -145,7 +145,8 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let gridScale = 1;
     let gridPeriod = 112 * 8;
     const cycleLeadMs = 4000; // Anticipate a few seconds of loading when entering the world.
-    const colorInterval = 1000 / 30;
+    const firefox = CSS.supports('-moz-appearance', 'none');
+    const colorInterval = 1000 / (firefox ? 10 : 30);
     const linear = value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
     const srgb = value => value <= .0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - .055;
     const rgb = hex => hex.match(/[a-f0-9]{2}/gi).map(v => linear(parseInt(v, 16) / 255));
@@ -317,11 +318,26 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
         draw(gridOffset());
         lastColorFrame = performance.now();
     }
-    // Preloaded dial destinations only need a live canvas when visible.
-    const visible = () => !document.hidden && (!dialPreview || dialPreview.classList.contains('is-visible'));
+    // Keep one still background behind the Firefox dial and its previews.
+    let paused = false;
+    if (firefox && !dialPreview) {
+        document.addEventListener('DOMContentLoaded', () => {
+            const dial = document.getElementById('rotary-nav');
+            dial?.addEventListener('dial-open', () => {
+                paused = true;
+                cancelAnimationFrame(animationFrame);
+            });
+            dial?.addEventListener('close', () => {
+                paused = false;
+                updateAnimation();
+            });
+        });
+    }
+    const visible = () => !paused && !document.hidden && (!dialPreview || dialPreview.classList.contains('is-visible'));
     dialPreview?.addEventListener('preview-visibility', () => {
         cancelAnimationFrame(animationFrame);
-        if (visible() && !width) resize();
+        if (visible()) resize();
+        if (firefox) return;
         lastColorFrame = -Infinity;
         if (visible() && !motionPreference.matches) animationFrame = requestAnimationFrame(animate);
     });
@@ -339,7 +355,9 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     function updateAnimation() {
         cancelAnimationFrame(animationFrame);
         lastColorFrame = -Infinity;
-        if (visible() && width) {
+        if (!visible()) return;
+        resize();
+        if (width && !(firefox && dialPreview)) {
             updateLayers();
             draw(gridOffset());
             if (!motionPreference.matches) animationFrame = requestAnimationFrame(animate);
@@ -347,7 +365,7 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     }
     if (!dialPreview || visible()) resize();
     updateAnimation();
-    window.addEventListener('resize', resize);
+    window.addEventListener('resize', () => { if (visible()) resize(); });
     window.addEventListener('pageshow', updateAnimation);
     motionPreference.addEventListener('change', updateAnimation);
     document.addEventListener('visibilitychange', updateAnimation);

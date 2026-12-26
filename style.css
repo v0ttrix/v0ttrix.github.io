@@ -2190,6 +2190,13 @@ body:has(#rotary-nav[open]:not(.dial-navigating)) .site-header .dial-trigger { o
 @media (max-width: 850px), (max-height: 500px) {
     #rotary-nav .dial-item { font-size: clamp(17px, 5vw, 24px); }
 }
+/* Avoid repeatedly filtering the page beneath the moving dial in Firefox. */
+@supports (-moz-appearance: none) {
+    #rotary-nav::before, #rotary-nav .dial-row::before {
+        backdrop-filter: none;
+        background: rgba(18, 13, 23, .78);
+    }
+}
 .dial-stage:active { cursor: grabbing; }
 .dial-stage svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: #72537388; fill: none; pointer-events: none; }
 .dial-stage svg > circle { display: none; }

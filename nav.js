@@ -83,6 +83,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let visible, requested;
     let preloadTimer;
     const initialIndex = Math.max(0, sections.findIndex(([, url]) => url === currentPath));
+    const firefox = CSS.supports('-moz-appearance', 'none');
     const touch = matchMedia('(pointer: coarse)');
     const isCurrent = url => url === path || (url === '/' && path === '/index.html');
     function clearPreviews() {
@@ -132,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function preparePreviews() {
         clearTimeout(preloadTimer);
-        if (navigator.connection?.saveData || cache.size >= sections.length - 1) return;
+        if (firefox || navigator.connection?.saveData || cache.size >= sections.length - 1) return;
         if (!dialog.open && (!touch.matches || document.hidden || document.readyState !== 'complete')) return;
         // Speculative pages share the dial's main thread. Start one at a time.
         preloadTimer = setTimeout(() => {
@@ -167,15 +168,17 @@ document.addEventListener('DOMContentLoaded', () => {
         stageWidth = stage.clientWidth;
         stageHeight = stage.clientHeight;
     }
-    function render() {
+    function render(settled = true) {
         ring.style.transform = `translate(430px, 280px) rotate(${-stepAngle * offset}deg)`;
         const next = wrap(Math.round(offset));
         if (selected !== next) {
             if (selected != null) clickSound();
             selected = next;
 
-            preview(sections[next][1]);
+            if (!firefox) preview(sections[next][1]);
         }
+        // Skip painting intermediate full-page previews during a Firefox spin.
+        if (firefox && settled && requested !== sections[next][1]) preview(sections[next][1]);
         items.forEach((item, i) => {
             const d = distanceTo(i);
             const angle = d * Math.PI * stepAngle / 180;
@@ -196,6 +199,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function snap(to) {
         cancelAnimationFrame(rollFrame);
         target = to;
+        if (firefox) requested = null;
         if (reduced.matches) {
             offset = target;
             render();
@@ -206,7 +210,7 @@ document.addEventListener('DOMContentLoaded', () => {
         function roll(now) {
             const progress = Math.min(1, (now - start) / 200);
             offset = from + (to - from) * (1 - (1 - progress) ** 3);
-            render();
+            render(progress === 1);
             if (progress < 1) rollFrame = requestAnimationFrame(roll);
         }
         rollFrame = requestAnimationFrame(roll);
@@ -268,6 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
         selected = null;
         offset = target = initialIndex;
         dialog.showModal();
+        dialog.dispatchEvent(new Event('dial-open'));
         measureStage();
         render();
         preparePreviews();
@@ -371,6 +376,7 @@ document.addEventListener('DOMContentLoaded', () => {
             gesture.horizontal = Math.abs(dx) > Math.abs(dy);
             gesture.start = offset;
             gesture.moved = true;
+            if (firefox) requested = null;
             cancelAnimationFrame(rollFrame);
             dialog.setPointerCapture(e.pointerId);
         }
@@ -379,7 +385,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const stride = Math.max(56, Math.min(85, stageHeight / 5));
         offset = gesture.start + distance / stride;
         target = Math.round(offset);
-        render();
+        render(false);
     };
     function finishGesture(e) {
         if (gesture?.id !== e.pointerId) return;
