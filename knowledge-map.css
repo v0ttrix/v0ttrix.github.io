@@ -197,3 +197,18 @@ html[dir="rtl"] #km-course-title {
 @media (max-width: 360px) {
   .km-course-graph { grid-template-rows: auto minmax(0, 1fr) 5.5rem; }
 }
+
+#km-search { display: block; margin-bottom: 16px; width: min(100%, 330px); }
+.km-branches .km-node[hidden], .km-branches.empty > * { display: none; }
+.km-empty:not([hidden]) { position: absolute; inset-inline: 12px; margin-top: 150px; text-align: center; color: var(--text-secondary); }
+.km-course-nodes .km-course-node.km-match {
+  color: var(--accent-green);
+  border-color: var(--accent-green);
+  text-shadow: 0 0 9px rgba(255, 51, 68, .8);
+  box-shadow: 0 0 14px #ff334466, inset 0 0 14px #ff334426;
+  background: #ff334416;
+}
+.km-course-nodes .km-match:is([aria-pressed=true], :hover, .dragging) {
+  background: #ff334433;
+  box-shadow: 0 0 18px #ff334499;
+}

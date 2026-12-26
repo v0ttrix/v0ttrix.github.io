@@ -1227,6 +1227,7 @@ body footer .footer-inner {
 }
 
 /* Transparent search fields match the surrounding panels. */
+body #km-search,
 body #skill-search,
 body #project-search {
     background: rgba(0, 0, 0, .28);

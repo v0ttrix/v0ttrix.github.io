@@ -7,11 +7,11 @@
 <title>Jaden Mardini | Software & Cybersecurity</title>
 <meta name="description" content="Abd Ulrahman (Jaden) Mardini. Computer science student building security tools, networked systems, and software. Explore projects, experience, and demos.">
 <meta property="og:title" content="Jaden Mardini | Software & Cybersecurity"><meta property="og:description" content="Security tools, robots, and a CTF server on a Raspberry Pi. Here's what I've been building."><meta property="og:type" content="website"><meta property="og:url" content="https://v0ttrix.github.io/"><meta property="og:image" content="https://v0ttrix.github.io/images/photo_5165805167360806309_y.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=home-links-1">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=map-search-1">
     <script src="locale-ar.js?v=punctuation-1" defer></script>
     <script src="i18n.js?v=punctuation-1" defer></script>
-<link rel="stylesheet" href="knowledge-map.css?v=course-professors-1">
-<script defer src="knowledge-map.js?v=course-professors-1"></script>
+<link rel="stylesheet" href="knowledge-map.css?v=course-search-1">
+<script defer src="knowledge-map.js?v=course-search-1"></script>
 </head>
 <body class="home-page">
 <canvas id="matrix" aria-hidden="true"></canvas>
@@ -30,6 +30,8 @@
   <div class="container km-glass">
     <h2 id="map-title">Knowledge map</h2>
     <p>Select a subject to explore its courses.</p>
+    <input id="km-search" class="skill-search" type="search" placeholder="Search courses or professors&hellip;" aria-label="Search courses or professors" autocomplete="off" spellcheck="false">
+    <div class="km-empty" role="status" hidden>No matching courses. Try another search.</div>
     <div class="km-branches" role="group" aria-label="Subjects">
       <svg class="km-core" viewBox="-50 -50 100 100" aria-hidden="true" focusable="false">
         <defs>

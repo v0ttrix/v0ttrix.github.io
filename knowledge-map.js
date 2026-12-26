@@ -357,7 +357,38 @@
   const graph = map.querySelector('.km-course-graph');
   const fullLabels = matchMedia('(min-width: 768px)');
   let selectedButton = null;
-  const nodes = [];
+  const allSubjects = [];
+  let nodes = allSubjects;
+  const search = map.querySelector('#km-search');
+  const empty = map.querySelector('.km-empty');
+  const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+    .replace(/[^\p{L}\p{N}+#]+/gu, ' ').trim();
+  const matches = new Set();
+
+  function filterCourses() {
+    const query = normalize(search.value);
+    const terms = query.split(' ');
+    matches.clear();
+    for (const node of allSubjects) {
+      const {subject, courses, labels} = node.path;
+      courses.forEach((course, i) => {
+        const text = normalize([subject, course, labels[i], ...(professors[course] || [])].join(' '));
+        if (query && terms.every(term => text.includes(term))) matches.add(course);
+      });
+      node.button.hidden = Boolean(query) && !courses.some(course => matches.has(course));
+    }
+    nodes = allSubjects.filter(node => !node.button.hidden);
+    nodes.forEach((node, index) => { node.index = index; });
+    board.classList.toggle('empty', !nodes.length);
+    empty.hidden = activeArea !== board || nodes.length > 0;
+    if (activeArea === board) {
+      drag = null;
+      layout();
+    } else {
+      for (const node of courseNodes) node.button.classList.toggle('km-match', matches.has(node.course));
+    }
+  }
+  search.addEventListener('input', filterCourses);
   let drag = null;
 
   const courseArea = graph.querySelector('.km-course-nodes');
@@ -381,6 +412,7 @@
     drag = null;
     activeArea = area;
     board.hidden = area !== board;
+    empty.hidden = board.hidden || nodes.length > 0;
     graph.hidden = area !== courseArea;
   }
 
@@ -474,6 +506,7 @@
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'km-course-node';
+      button.classList.toggle('km-match', matches.has(course));
       button.setAttribute('aria-label', course);
       button.setAttribute('aria-pressed', 'false');
       button.style.setProperty('--delay', index * 18 + 'ms');
@@ -497,7 +530,7 @@
   function showSubjects() {
     switchArea(board);
     layout();
-    selectedButton?.focus({preventScroll: true});
+    (selectedButton?.hidden ? search : selectedButton)?.focus({preventScroll: true});
   }
 
   graph.querySelector('.km-back').addEventListener('click', showSubjects);
@@ -613,7 +646,7 @@
   }
 
   function layout() {
-    if (board.hidden) return;
+    if (board.hidden || !nodes.length) return;
     orbitTime = 0;
     orbit(0, true);
     for (const node of nodes) {
@@ -634,13 +667,13 @@
     const scale = area.height / activeArea.clientHeight || 1;
     const obstacles = [];
     // Measure the actual lines, leaving the empty part of each heading available.
-    const headings = '#map-title, .km-glass > p > span';
+    const headings = '#map-title, .km-glass > p > span, #km-search';
     const targets = activeArea === board ? headings : headings + ', .km-back, #km-course-title, .km-caption';
     for (const el of glass.querySelectorAll(targets)) {
       if (getComputedStyle(el).visibility === 'hidden') continue;
       const range = document.createRange();
       range.selectNodeContents(el);
-      const boxes = el.matches('.km-back, #km-course-title') ? [el.getBoundingClientRect()] : range.getClientRects();
+      const boxes = el.matches('.km-back, #km-course-title, #km-search') ? [el.getBoundingClientRect()] : range.getClientRects();
       for (const box of boxes) {
         if (!box.width) continue;
         obstacles.push({
@@ -683,6 +716,7 @@
   }
 
   function animate(time) {
+    if (activeArea === board && !nodes.length) { frame = previous = 0; return; }
     const particles = activeArea === board ? nodes : courseNodes;
     const dt = Math.min((time - (previous || time)) / 16.67, 2);
     previous = time;
@@ -801,7 +835,7 @@
     button.append(path.subject, count);
     board.append(button);
     const node = {button, index, path, vx: 0, vy: 0};
-    nodes.push(node);
+    allSubjects.push(node);
     enableDrag(node, () => {
       selectedButton = button;
       showCourseGraph(path);
