@@ -374,7 +374,8 @@ document.addEventListener('DOMContentLoaded', () => {
             cancelAnimationFrame(rollFrame);
             dialog.setPointerCapture(e.pointerId);
         }
-        const distance = gesture.horizontal ? dx : dy;
+        const horizontalDistance = e.pointerType === 'touch' ? -dx : dx;
+        const distance = gesture.horizontal ? horizontalDistance : dy;
         const stride = Math.max(56, Math.min(85, stageHeight / 5));
         offset = gesture.start + distance / stride;
         target = Math.round(offset);
