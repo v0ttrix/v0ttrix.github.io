@@ -90,7 +90,8 @@ document.addEventListener('DOMContentLoaded', () => {
     let visible, requested;
     let preloadTimer;
     const initialIndex = Math.max(0, sections.findIndex(([, url]) => url === currentPath));
-    const firefox = CSS.supports('-moz-appearance', 'none');
+    const deferPreviews = CSS.supports('-moz-appearance', 'none') ||
+        (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1));
     const touch = matchMedia('(pointer: coarse)');
     const isCurrent = url => url === path || (url === '/' && path === '/index.html');
     function clearPreviews() {
@@ -140,7 +141,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function preparePreviews() {
         clearTimeout(preloadTimer);
-        if (firefox || navigator.connection?.saveData || cache.size >= sections.length - 1) return;
+        if (deferPreviews || navigator.connection?.saveData || cache.size >= sections.length - 1) return;
         if (!dialog.open && (!touch.matches || document.hidden || document.readyState !== 'complete')) return;
         // Speculative pages share the dial's main thread. Start one at a time.
         preloadTimer = setTimeout(() => {
@@ -182,10 +183,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (selected != null) clickSound();
             selected = next;
 
-            if (!firefox) preview(sections[next][1]);
+            if (!deferPreviews) preview(sections[next][1]);
         }
-        // Skip painting intermediate full-page previews during a Firefox spin.
-        if (firefox && settled && requested !== sections[next][1]) preview(sections[next][1]);
+        // Skip painting intermediate full-page previews during a spin on Firefox or iOS.
+        if (deferPreviews && settled && requested !== sections[next][1]) preview(sections[next][1]);
         items.forEach((item, i) => {
             const d = distanceTo(i);
             const angle = d * Math.PI * stepAngle / 180;
@@ -206,7 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function snap(to) {
         cancelAnimationFrame(rollFrame);
         target = to;
-        if (firefox) requested = null;
+        if (deferPreviews) requested = null;
         if (reduced.matches) {
             offset = target;
             render();
@@ -245,11 +246,14 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             location.assign(destination);
         };
-        if (reduced.matches || (destination && visible !== destinationPreview)) return finish();
+        // A fast release can beat the preview load. Always tuck the dial first.
+        if (reduced.matches) return finish();
         const current = getComputedStyle(stage);
         const from = {transform: current.transform, opacity: current.opacity};
         opening?.cancel();
-        if (!destination) previews.animate([{opacity: 1}, {opacity: 0}], {duration: 240, fill: 'forwards'});
+        if (visible && visible !== destinationPreview) {
+            previews.animate([{opacity: 1}, {opacity: 0}], {duration: 240, fill: 'forwards'});
+        }
         closing = stage.animate([from, tucked], {
             duration: 240, easing: 'ease-in-out', fill: 'forwards'
         });
@@ -383,7 +387,7 @@ document.addEventListener('DOMContentLoaded', () => {
             gesture.horizontal = Math.abs(dx) > Math.abs(dy);
             gesture.start = offset;
             gesture.moved = true;
-            if (firefox) requested = null;
+            if (deferPreviews) requested = null;
             cancelAnimationFrame(rollFrame);
             dialog.setPointerCapture(e.pointerId);
         }
@@ -397,7 +401,10 @@ document.addEventListener('DOMContentLoaded', () => {
     function finishGesture(e) {
         if (gesture?.id !== e.pointerId) return;
         gesture.id = null;
-        if (gesture.moved) snap(Math.round(offset));
+        if (!gesture.moved || dialog.classList.contains('dial-closing')) return;
+        // Only a deliberate release commits the highlighted page.
+        if (e.type === 'pointerup') confirmSelection();
+        else snap(Math.round(offset));
     }
     dialog.onpointerup = dialog.onpointercancel = finishGesture;
     dialog.onlostpointercapture = e => {

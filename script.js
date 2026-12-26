@@ -129,7 +129,10 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     let gridPeriod = 112 * 8;
     const cycleLeadMs = 4000; // Anticipate a few seconds of loading when entering the world.
     const firefox = CSS.supports('-moz-appearance', 'none');
-    const colorInterval = 1000 / (firefox ? 10 : 30);
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const staticPreviews = firefox || ios;
+    // Only throttle the slow day/night tint. Scroll follows every browser frame.
+    const colorInterval = 1000 / (staticPreviews ? 10 : 30);
     const linear = value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4;
     const srgb = value => value <= .0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - .055;
     const rgb = hex => hex.match(/[a-f0-9]{2}/gi).map(v => linear(parseInt(v, 16) / 255));
@@ -172,7 +175,7 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
             shadow: smoothstep(model.shadowHigh, model.shadowLow, Math.cos(lightPhi)) };
     }
     // The three materials share the same fog field. Only the lighting differs.
-    const tintSize = 64;
+    const tintSize = ios ? 32 : 64;
     const blend = new Float64Array(tintSize * tintSize);
     const strengths = new Float64Array(tintSize);
     const pixels = new ImageData(tintSize, tintSize);
@@ -216,7 +219,7 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     }
     // Cache geometry separately: the source materials colour both lines and marks,
     // without the old brightness normalization that muted the blue phase.
-    function buildGrid() {
+    function buildGrid(tileRatio) {
         const major = lineLayer.getContext('2d');
         major.strokeStyle = '#fff';
         major.lineWidth = 3;
@@ -246,7 +249,7 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
         gridCtx.stroke();
         gridPattern = ctx.createPattern(gridLayer, 'repeat');
         linePattern = ctx.createPattern(lineLayer, 'repeat');
-        for (const pattern of [gridPattern, linePattern]) pattern.setTransform(new DOMMatrix().scale(gridScale / pixelRatio));
+        for (const pattern of [gridPattern, linePattern]) pattern.setTransform(new DOMMatrix().scale(gridScale / tileRatio));
     }
     function gridOffset() {
         // Keep the loader aligned even when focus or history changes the page scroll.
@@ -289,21 +292,24 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
         };
         backgroundLayer = colorLayer(); markTint = colorLayer(); lineTint = colorLayer();
         gridLayer = document.createElement('canvas'); lineLayer = document.createElement('canvas');
+        // Rasterize at the displayed tile size on iOS instead of downsampling
+        // two 1792px textures to 448px on each phone scroll frame.
+        const tileRatio = ios ? gridScale * ratio : ratio;
         for (const layer of [gridLayer, lineLayer]) {
-            layer.width = layer.height = Math.round(112 * 8 * ratio);
-            layer.getContext('2d').setTransform(ratio, 0, 0, ratio, 0, 0);
+            layer.width = layer.height = Math.round(112 * 8 * tileRatio);
+            layer.getContext('2d').setTransform(tileRatio, 0, 0, tileRatio, 0, 0);
         }
         paintLayer = document.createElement('canvas');
         paintLayer.width = canvas.width; paintLayer.height = canvas.height;
         paintLayer.getContext('2d').setTransform(ratio, 0, 0, ratio, 0, 0);
-        buildGrid();
+        buildGrid(tileRatio);
         updateLayers();
         draw(gridOffset());
         lastColorFrame = performance.now();
     }
-    // Keep one still background behind the Firefox dial and its previews.
+    // Keep one still background behind the dial on Firefox and iOS and its previews.
     let paused = false;
-    if (firefox && !dialPreview) {
+    if (staticPreviews && !dialPreview) {
         document.addEventListener('DOMContentLoaded', () => {
             const dial = document.getElementById('rotary-nav');
             dial?.addEventListener('dial-open', () => {
@@ -320,7 +326,7 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     dialPreview?.addEventListener('preview-visibility', () => {
         cancelAnimationFrame(animationFrame);
         if (visible()) resize();
-        if (firefox) return;
+        if (staticPreviews) return;
         lastColorFrame = -Infinity;
         if (visible() && !motionPreference.matches) animationFrame = requestAnimationFrame(animate);
     });
@@ -340,7 +346,7 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
         lastColorFrame = -Infinity;
         if (!visible()) return;
         resize();
-        if (width && !(firefox && dialPreview)) {
+        if (width && !(staticPreviews && dialPreview)) {
             updateLayers();
             draw(gridOffset());
             if (!motionPreference.matches) animationFrame = requestAnimationFrame(animate);

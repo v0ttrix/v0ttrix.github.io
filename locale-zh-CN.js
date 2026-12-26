@@ -1,6 +1,15 @@
 // Local machine-translated portfolio dictionary.
 window.PORTFOLIO_LOCALES = window.PORTFOLIO_LOCALES || {};
 window.PORTFOLIO_LOCALES["zh-CN"] = {
+  "Ricardo Gao": "里卡多·高",
+  "That curiosity has taken me from soldering circuits and wiring electronics to developing software and testing applications. Along the way, I founded a cybersecurity club at Conestoga that grew to over 80 members and secured a combined $15,000 in funding. I've also gained industry experience interning at a Series A startup that has secured $8 million in funding and grants.": "好奇心让我从焊接电路、连接电子元件，逐渐走向软件开发和应用测试。在康尼斯托加学院，我创办了网络安全社团，成员后来超过了 80 人，累计获得了 总计 $15,000 的资金支持。我还在一家 A 轮初创公司实习，积累了行业经验。这家公司共获得了  $8,000,000的融资和资助。",
+  "I'm now studying computer science at the University of Guelph and having fun building rockets with the Rocketry Club, targeting Mach 2.2 for Launch Canada 2027, alongside a miniature 3U satellite project intended for the Canadian Space Agency's CUBICS 2026 program, incorporating a biological experiment and a ground-based communications station. I'm also involved with Gryphon Aerospace, developing autonomous aerial systems (Drones) with the goal of competing in the 2027 AEAC National Student Competition, which focuses on wildlife conservation.": "现在我在圭尔夫大学学习计算机科学，很享受和火箭俱乐部的伙伴们一起造火箭的过程。我们的目标是在 Launch Canada 2027 上达到 2.2 马赫。我还在参与一个面向加拿大航天局 CUBICS 2026 计划的 3U 微型卫星项目，其中包括一项生物实验和一座地面通信站。此外，我也在 Gryphon Aerospace 团队开发自主无人机，希望参加以野生动物保护为主题的 2027 年 AEAC 全国学生竞赛。",
+  "Outside of academics, I'm building two businesses:": "学业之外，我还在创办两家公司。",
+  "Munitores Technology providing SaaS solutions to businesses currently a real estate company in Chicago, Illinois, and two landscaping businesses in Kitchener-Waterloo-Cambridge, Ontario, are under annually recurring contracts.": "Munitores Technology 为企业提供软件即服务（SaaS）解决方案。目前，我们与美国伊利诺伊州芝加哥的一家房地产公司，以及加拿大安大略省基奇纳、滑铁卢和剑桥地区的两家园林绿化公司签有按年续约的合同。",
+  "Mirnio is a business I'm building alongside my co-founder & CEO,": "我和联合创始人兼首席执行官",
+  ", a three-time hackathon winner and developer at RBC. It's proving to be the hardest thing I've ever worked on. Providing government agencies with an additional layer of AI-powered security is no easy task, especially when you're trying to modernize deprecated verification processes that are three decades old and somehow still being used heading into 2027. It's a headache, but our efforts are being noticed, and we've already attracted interest from Y Combinator. I'm looking forward to raising our first pre-seed round of funding.": "正在一起创办 Mirnio。他是 RBC 的开发人员，曾三次赢得黑客松比赛。这是我至今做过的最难的项目。用人工智能为政府机构增加一层安全保障并不容易，尤其是要改造那些已经过时的验证流程。眼看就要到 2027 年了，三十年前的流程居然还在用。虽然很让人头疼，但我们的努力已经受到关注，甚至引起了 Y Combinator 的兴趣。我很期待完成我们的首轮种子前融资。",
+  "I enjoy working with both hardware and software, building things from scratch, and figuring out how to make them better. That's all \\o/": "我喜欢软硬件开发，喜欢从零开始动手做东西，再琢磨怎么把它们做得更好。就这些啦！ \\o/",
+  "More about my experience ↗": "进一步了解我的经历 ↗",
   "Next": "下一个",
   "Show reference": "查看推荐信",
   "Swipe to switch companies": "滑动以切换公司",

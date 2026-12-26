@@ -1257,13 +1257,13 @@ body #project-search {
 body .cert-grid { align-items: start; }
 body .cert-card {
     min-height: 0;
-    padding: 18px 24px;
+    padding: 14px 24px 4px;
     justify-content: flex-start;
 }
-body .cert-card .cert-icon { margin-bottom: 8px; font-size: 2.4rem; }
-body .cert-card h3 { min-height: 0; }
+body .cert-card .cert-icon { margin-bottom: 6px; font-size: 2.4rem; line-height: 1.1; }
+body .cert-card h3 { min-height: 0; line-height: 1.3; }
 @media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
-    body .cert-card { padding: 16px 20px; }
+    body .cert-card { padding: 12px 20px 4px; }
 }
 
 /* Keep the References footer at the viewport bottom on short pages. */
@@ -1522,14 +1522,15 @@ body .back-btn:active,
 
 /* App cards follow the reference card layout. */
 #phone-apps .projects-grid { align-items: start; }
-#phone-apps .app-accordion { padding: 20px; }
-.app-card-heading { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 14px; }
+#phone-apps .app-accordion { padding: 12px 20px 2px; }
+.app-card-heading { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 0; }
 #phone-apps .app-card-heading .app-icon { width: 54px; height: 54px; flex: none; margin: 0; top: 0; }
-#phone-apps .app-card-heading h3 { margin: 0 0 4px; font-size: 1rem; }
-#phone-apps .app-card-heading p { margin: 0 0 4px; font-size: .85rem; line-height: 1.4; }
+#phone-apps .app-card-heading h3 { margin: 0 0 2px; font-size: 1rem; line-height: 1.25; }
+#phone-apps .app-card-heading p { margin: 0; font-size: .85rem; line-height: 1.3; }
 #phone-apps .app-card-heading .app-status { color: var(--accent-green); }
 #phone-apps .app-details { padding: 0; }
-#phone-apps .app-details-content { padding-top: 12px; }
+#phone-apps .app-details summary { border-top: 0; padding-block: 4px; min-height: 44px; }
+#phone-apps .app-details-content { padding-block: 6px 14px; }
 
 .home-page .proof-strip { padding-inline: 0; }
 .proof-strip, .affiliation-strip {
@@ -1562,7 +1563,8 @@ body .back-btn:active,
 
 .certifications-page #certifications { padding-bottom: 25px; }
 .certifications-page #skills { padding-top: 25px; }
-.certifications-page .certificate-details { margin-top: 14px; text-align: left; }
+.certifications-page .certificate-details { margin-top: 4px; text-align: left; }
+.certifications-page .certificate-details[open] { padding-bottom: 10px; }
 .certifications-page .certificate-details img { display: block; }
 
 .founder-tag { display: inline-block; margin: 0 0 16px; padding: 5px 12px; border: 1px solid var(--accent-green); border-radius: 999px; color: var(--accent-green); font-size: .85rem; font-weight: 600; }
@@ -1663,6 +1665,7 @@ body :is(.experience-card, .skill-category, .project-card, .affiliation-strip, .
 .certificate-column { display: flex; flex-direction: column; gap: 40px; min-width: 0; }
 
 .certifications-page .cert-card { cursor: pointer; }
+.certifications-page .cert-card summary { border-top: 0; padding-block: 4px; min-height: 44px; }
 
 body .references-grid .reference-card:hover { border-color: var(--accent-cyan); box-shadow: 0 0 20px rgba(255, 138, 31, .2); }
 
@@ -1758,14 +1761,9 @@ html[dir="rtl"] .startup-wordmark { direction: ltr; }
 }
 
 @media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
-    #phone-apps .app-accordion { padding: 14px 16px; }
-    #phone-apps .app-accordion:has(.app-details:not([open])) { padding-block: 10px 2px; }
-    #phone-apps .app-accordion:has(.app-details:not([open])) .app-card-heading { margin-bottom: 5px; }
-    #phone-apps .app-card-heading { margin-bottom: 8px; gap: 12px; }
+    #phone-apps .app-accordion { padding: 8px 16px 0; }
+    #phone-apps .app-card-heading { gap: 12px; }
     #phone-apps .app-summary-copy { gap: 0; min-width: 0; }
-    #phone-apps .app-card-heading h3 { margin-bottom: 2px; }
-    #phone-apps .app-card-heading p { margin-bottom: 2px; }
-    #phone-apps .app-details summary { padding-block: 8px; }
     #phone-apps .projects-grid { row-gap: 12px; }
 }
 
@@ -1774,12 +1772,11 @@ html[dir="rtl"] .startup-wordmark { direction: ltr; }
 }
 
 @media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
-    .certifications-page .cert-card { padding: 14px 16px; }
+    .certifications-page .cert-card { padding: 10px 16px 0; }
     .certifications-page .cert-card > div { display: flex; align-items: center; gap: 12px; text-align: start; }
     .certifications-page .cert-card .cert-icon { flex: none; margin: 0; font-size: 1.8rem; line-height: 1; }
     .certifications-page .cert-card h3 { flex: 1; font-size: 1rem; line-height: 1.35; }
-    .certifications-page .certificate-details { margin-top: 10px; }
-    .certifications-page .certificate-details summary { padding-block: 8px; }
+    .certifications-page .certificate-details { margin-top: 0; }
     .certifications-page .cert-grid { gap: 12px; }
 }
 
