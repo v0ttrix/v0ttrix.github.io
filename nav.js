@@ -24,6 +24,14 @@ document.addEventListener('DOMContentLoaded', () => {
         const content = document.querySelector('section, .contact-page');
         if (content) { content.id ||= 'main'; document.querySelector('.skip-link').href = `#${content.id}`; }
     }
+    // A preview needs the header for layout, but never opens its own dial.
+    const host = window.frameElement;
+    if (host?.parentElement?.classList.contains('dial-previews')) {
+        document.body.classList.add('dial-preview-page');
+        document.querySelector('.header-actions').replaceChildren();
+        requestAnimationFrame(() => host.dispatchEvent(new Event('preview-ready')));
+        return;
+    }
     const languageMenu = document.querySelector('.language-menu');
     document.addEventListener('click', event => { if (!languageMenu.contains(event.target)) languageMenu.open = false; });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && languageMenu.open) { event.preventDefault(); languageMenu.open = false; languageMenu.querySelector('summary').focus(); } });
@@ -73,13 +81,12 @@ document.addEventListener('DOMContentLoaded', () => {
     dialog.prepend(previews);
     const cache = new Map();
     let visible, requested;
-    // Signal the first rendered layout without waiting for every media asset.
-    const host = window.frameElement;
-    if (host?.parentElement?.classList.contains('dial-previews')) {
-        requestAnimationFrame(() => host.dispatchEvent(new Event('preview-ready')));
-    }
+    let preloadTimer;
+    const initialIndex = Math.max(0, sections.findIndex(([, url]) => url === currentPath));
+    const touch = matchMedia('(pointer: coarse)');
     const isCurrent = url => url === path || (url === '/' && path === '/index.html');
     function clearPreviews() {
+        clearTimeout(preloadTimer);
         previews.replaceChildren();
         cache.clear();
         visible = requested = null;
@@ -87,12 +94,12 @@ document.addEventListener('DOMContentLoaded', () => {
     function reveal(page) {
         if (page === visible) return;
         if (visible) {
-            visible.style.opacity = '0';
+            visible.classList.remove('is-visible');
             visible.dispatchEvent(new Event('preview-visibility'));
         }
         visible = page;
         if (page) {
-            page.style.opacity = '1';
+            page.classList.add('is-visible');
             page.dispatchEvent(new Event('preview-visibility'));
         }
     }
@@ -105,8 +112,10 @@ document.addEventListener('DOMContentLoaded', () => {
         page.title = name;
         page.setAttribute('allow', "autoplay 'none'");
         function ready() {
+            if (page.dataset.ready || cache.get(url) !== page) return;
             page.dataset.ready = 'true';
-            if (requested === url && cache.get(url) === page && dialog.open) reveal(page);
+            if (requested === url && dialog.open) reveal(page);
+            preparePreviews();
         }
         page.addEventListener('preview-ready', ready, {once: true});
         page.onload = ready;
@@ -122,12 +131,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function preparePreviews() {
-        if (navigator.connection?.saveData) return;
-        // Prepare both neighbours first, then keep each destination for this menu session.
-        for (let n = 1; n < sections.length; n++) {
-            const distance = Math.ceil(n / 2);
-            loadPreview(wrap(selected + (n % 2 ? distance : -distance)));
-        }
+        clearTimeout(preloadTimer);
+        if (navigator.connection?.saveData || cache.size >= sections.length - 1) return;
+        if (!dialog.open && (!touch.matches || document.hidden || document.readyState !== 'complete')) return;
+        // Speculative pages share the dial's main thread. Start one at a time.
+        preloadTimer = setTimeout(() => {
+            if (document.hidden || closing || [...cache.values()].some(page => !page.dataset.ready)) return;
+            for (let n = 1; n < sections.length; n++) {
+                const distance = Math.ceil(n / 2);
+                const index = wrap((selected ?? initialIndex) + (n % 2 ? distance : -distance));
+                const url = sections[index][1];
+                if (isCurrent(url) || cache.has(url)) continue;
+                loadPreview(index);
+                break;
+            }
+        }, 80);
     }
 
     function clickSound() {
@@ -144,6 +162,11 @@ document.addEventListener('DOMContentLoaded', () => {
         osc.start(t);
         osc.stop(t + .025);
     }
+    let stageWidth, stageHeight;
+    function measureStage() {
+        stageWidth = stage.clientWidth;
+        stageHeight = stage.clientHeight;
+    }
     function render() {
         ring.style.transform = `translate(430px, 280px) rotate(${-stepAngle * offset}deg)`;
         const next = wrap(Math.round(offset));
@@ -156,15 +179,17 @@ document.addEventListener('DOMContentLoaded', () => {
         items.forEach((item, i) => {
             const d = distanceTo(i);
             const angle = d * Math.PI * stepAngle / 180;
-            item.style.top = (50 + 38.4 * Math.sin(angle)) + '%';
-            item.style.right = (6 + 31 * Math.cos(angle)) + '%';
+            const x = stageWidth * .31 * (1 - Math.cos(angle));
+            const y = stageHeight * .384 * Math.sin(angle);
+            item.style.translate = `${x}px ${y}px`;
             // The selected label reaches full size at the center of the dial.
             const distance = Math.abs(d);
             const scale = 1 - Math.min(distance, 1) * .47
                 - Math.max(0, distance - 1) * (d < 0 ? .08 : .06);
             item.style.transform = `translateY(-50%) scale(${scale})`;
             item.style.opacity = Math.min(1 - .16 * Math.abs(d), (3 - Math.abs(d - .5)) * 2);
-            item.setAttribute('aria-pressed', String(i === selected));
+            const pressed = String(i === selected);
+            if (item.getAttribute('aria-pressed') !== pressed) item.setAttribute('aria-pressed', pressed);
         });
     }
     let rollFrame;
@@ -232,11 +257,18 @@ document.addEventListener('DOMContentLoaded', () => {
         dialog.style.setProperty('--header-edge', header.bottom + 'px');
     }
     window.addEventListener('resize', alignDialHeader);
+    new ResizeObserver(() => {
+        if (dialog.open && !closing) {
+            measureStage();
+            render();
+        }
+    }).observe(stage);
     trigger.onclick = () => {
         languageMenu.open = false;
         selected = null;
-        offset = target = Math.max(0, sections.findIndex(([,url]) => url === currentPath));
+        offset = target = initialIndex;
         dialog.showModal();
+        measureStage();
         render();
         preparePreviews();
         alignDialHeader();
@@ -255,7 +287,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const destination = sections[wrap(Math.round(target))][1];
         dismiss(destination === path || (destination === '/' && path === '/index.html') ? null : destination);
     }
-    dialog.querySelector('.dial-trigger').onclick = () => dismiss();
+    dialog.querySelector('.dial-trigger').onclick = confirmSelection;
     stage.querySelector('.dial-confirm').onclick = confirmSelection;
     dialog.onclick = e => {
         if (e.target.closest('button, a, .language-menu')) return;
@@ -270,20 +302,24 @@ document.addEventListener('DOMContentLoaded', () => {
         closing?.cancel();
         closing = null;
         languageMenu.open = false;
-        clearPreviews();
+        if (touch.matches) {
+            reveal(null);
+            requested = null;
+        } else clearPreviews();
         gesture = null;
         trigger.setAttribute('aria-expanded', 'false');
     };
     dialog.querySelector('.dial-row').prepend(languageMenu);
     document.addEventListener('portfolio-language-change', () => {
-        if (!dialog.open || dialog.classList.contains('dial-closing')) return;
         clearPreviews();
+        if (!dialog.open || dialog.classList.contains('dial-closing')) return;
         preview(sections[selected][1]);
         preparePreviews();
     });
     // Closing on pagehide exposes the original page during the navigation snapshot.
     window.addEventListener('pageshow', event => {
         if (event.persisted && dialog.open) dialog.close();
+        if (touch.matches) preparePreviews();
     });
     sound.onclick = () => {
         const on = sound.getAttribute('aria-pressed') !== 'true';
@@ -339,7 +375,7 @@ document.addEventListener('DOMContentLoaded', () => {
             dialog.setPointerCapture(e.pointerId);
         }
         const distance = gesture.horizontal ? dx : dy;
-        const stride = Math.max(56, Math.min(85, stage.clientHeight / 5));
+        const stride = Math.max(56, Math.min(85, stageHeight / 5));
         offset = gesture.start + distance / stride;
         target = Math.round(offset);
         render();

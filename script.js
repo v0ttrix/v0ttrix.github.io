@@ -129,6 +129,8 @@
 const worldDayCycle = {"duration":240,"floorColor":"#1b191f","markColor":"#8d55ff","lineColor":"#675369","rendering":{"fov":25,"cameraPhiHigh":0.9738937226128359,"cameraPhiLow":0.8482300164692442,"radiusMin":15,"radiusMax":30,"radiusOverflow":9,"optimalScale":1.4,"idealAspect":1.7777777777777777,"introZoom":0.3,"lightPhi":0.63,"lightAmplitude":0.62,"lightOffset":0.5625,"shadowLow":-0.25,"shadowHigh":1},"lightIntensities":{"day":1.2,"dusk":1.2,"night":3.8,"dawn":1.2},"fogRanges":{"day":[0.315,1.25],"dusk":[0,1.25],"night":[-0.85,1],"dawn":[0.3,1.25]},"presets":{"day":["#ffd2c2","#00ffff","#9b89ff","#6d3fff"],"dusk":["#ff8181","#3e53ff","#ff4ce4","#4e009c"],"night":["#3240ff","#10266f","#490a42","#2f00db"],"dawn":["#ffa882","#f885ff","#ff7d24","#db004f"]},"stops":[[0,"day"],[0.15,"day"],[0.25,"dusk"],[0.35,"night"],[0.6,"night"],[0.8,"dawn"],[0.9,"day"],[1,"day"]]};
 // WORLD_DAY_CYCLE_END
 
+const dialPreview = window.frameElement?.parentElement?.classList.contains('dial-previews')
+    ? window.frameElement : null;
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 (() => {
     // Keep the existing canvas ID so every portfolio page gets the same background.
@@ -316,11 +318,10 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
         lastColorFrame = performance.now();
     }
     // Preloaded dial destinations only need a live canvas when visible.
-    const host = window.frameElement;
-    const preview = host?.parentElement?.classList.contains('dial-previews') ? host : null;
-    const visible = () => !document.hidden && (!preview || preview.style.opacity === '1');
-    preview?.addEventListener('preview-visibility', () => {
+    const visible = () => !document.hidden && (!dialPreview || dialPreview.classList.contains('is-visible'));
+    dialPreview?.addEventListener('preview-visibility', () => {
         cancelAnimationFrame(animationFrame);
+        if (visible() && !width) resize();
         lastColorFrame = -Infinity;
         if (visible() && !motionPreference.matches) animationFrame = requestAnimationFrame(animate);
     });
@@ -338,13 +339,13 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     function updateAnimation() {
         cancelAnimationFrame(animationFrame);
         lastColorFrame = -Infinity;
-        if (visible()) {
+        if (visible() && width) {
             updateLayers();
             draw(gridOffset());
             if (!motionPreference.matches) animationFrame = requestAnimationFrame(animate);
         }
     }
-    resize();
+    if (!dialPreview || visible()) resize();
     updateAnimation();
     window.addEventListener('resize', resize);
     window.addEventListener('pageshow', updateAnimation);
@@ -352,7 +353,7 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     document.addEventListener('visibilitychange', updateAnimation);
     new MutationObserver(() => {
         const offset = gridOffset();
-        if (!document.hidden && offset !== lastScrollOffset) draw(offset);
+        if (visible() && width && offset !== lastScrollOffset) draw(offset);
     }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 })();
 
@@ -397,6 +398,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // One image viewer for the whole site, matching the COIL photo overlay.
 document.addEventListener('DOMContentLoaded', () => {
+    if (dialPreview) return;
     const images = [...document.querySelectorAll('img:not(.resume-preview img, .km-logo img)')];
     if (!images.length) return;
     const viewer = document.createElement('dialog');
@@ -449,6 +451,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Filter skills and highlight matches while preserving project links.
 document.addEventListener('DOMContentLoaded', () => {
+    if (dialPreview) return;
     const search = document.getElementById('skill-search');
     if (!search) return;
     const skills = [...document.querySelectorAll('.skill-project-link, .additional-skills .skill-tags > span')].map(element => {
@@ -490,6 +493,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Project search includes titles, awards and descriptions, preserving their markup.
 document.addEventListener('DOMContentLoaded', () => {
+    if (dialPreview) return;
     const search = document.getElementById('project-search');
     if (!search) return;
     const cards = [...document.querySelectorAll('#projects .project-card')].map(element => {

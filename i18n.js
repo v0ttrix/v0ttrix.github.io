@@ -88,9 +88,11 @@
         const changed = document.documentElement.lang !== language;
         document.documentElement.lang = language;
         document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
-        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-        while (walker.nextNode()) translateText(walker.currentNode);
-        document.body.querySelectorAll('[alt], [title], [aria-label], [placeholder]').forEach(translateAttributes);
+        if (changed || language !== 'en') {
+            const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+            while (walker.nextNode()) translateText(walker.currentNode);
+            document.body.querySelectorAll('[alt], [title], [aria-label], [placeholder]').forEach(translateAttributes);
+        }
         document.title = language === 'en' ? originalTitle : translate(originalTitle);
         const select = document.getElementById('language-switch');
         select?.querySelectorAll('[data-language]').forEach(option => {
