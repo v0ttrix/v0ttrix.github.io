@@ -270,34 +270,12 @@
 
   const map = document.querySelector('#knowledge-map');
   const board = map.querySelector('.km-branches');
-  const panel = map.querySelector('.km-panel');
   const reset = board.querySelector('.km-reset');
   const graph = map.querySelector('.km-course-graph');
-  const mobile = matchMedia('(max-width: 550px)');
-  let selectedPath = null;
+  const fullLabels = matchMedia('(min-width: 768px)');
   let selectedButton = null;
   const nodes = [];
   let drag = null;
-
-  function explore(path) {
-    selectedPath = path;
-    selectedButton = nodes.find(node => node.path === path)?.button;
-    if (mobile.matches) {
-      showCourseGraph(path);
-      return;
-    }
-    panel.querySelector('h3').textContent = path.subject;
-    panel.querySelector('h3').tabIndex = -1;
-    nodes.forEach(node => node.button.setAttribute('aria-pressed', String(node.path === path)));
-    panel.querySelector('ul').replaceChildren(...path.courses.map(course => {
-      const item = document.createElement('li');
-      item.textContent = course;
-      return item;
-    }));
-    panel.hidden = false;
-    panel.querySelector('h3').focus({preventScroll: true});
-    panel.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'nearest'});
-  }
 
   const courseArea = graph.querySelector('.km-course-nodes');
   const caption = graph.querySelector('.km-caption');
@@ -317,18 +295,21 @@
     if (graph.hidden || !courseNodes.length) return;
     const width = courseArea.clientWidth;
     const height = courseArea.clientHeight;
-    const rows = Math.ceil(courseNodes.length / 4);
-    const size = Math.floor(Math.min(width / 4.4, height / rows) - 1);
+    const columnsPerRow = fullLabels.matches ? 5 : 4;
+    const rows = Math.ceil(courseNodes.length / columnsPerRow);
+    const spacing = width / (columnsPerRow + .4);
+    const size = Math.floor(Math.min(spacing, height / rows) - 1);
     courseArea.style.setProperty('--size', size + 'px');
     const font = getComputedStyle(courseNodes[0].button);
     ctx.font = font.fontWeight + ' ' + font.fontSize + ' ' + font.fontFamily;
     courseNodes.forEach((node, index) => {
+      node.button.textContent = fullLabels.matches ? node.course : node.label;
       const labelWidth = ctx.measureText(node.button.textContent).width;
       node.button.style.setProperty('--label-width', Math.ceil(labelWidth) + 'px');
-      const row = Math.floor(index / 4);
-      const columns = Math.min(4, courseNodes.length - row * 4);
-      node.x = width / 2 + (index % 4 - (columns - 1) / 2) * width / 4.4;
-      if (columns === 4) node.x += (row % 2 ? 1 : -1) * width / 22;
+      const row = Math.floor(index / columnsPerRow);
+      const columns = Math.min(columnsPerRow, courseNodes.length - row * columnsPerRow);
+      node.x = width / 2 + (index % columnsPerRow - (columns - 1) / 2) * spacing;
+      if (columns === columnsPerRow) node.x += (row % 2 ? 1 : -1) * width / 22;
       node.y = (row + .5) * height / rows;
       node.vx = node.vy = 0;
       place(node, node.x, node.y);
@@ -336,7 +317,6 @@
   }
 
   function showCourseGraph(path) {
-    panel.hidden = true;
     switchArea(courseArea);
     graph.querySelector('h3').textContent = path.subject;
     caption.textContent = 'Tap a bubble for the full course name';
@@ -348,9 +328,8 @@
       button.className = 'km-course-node';
       button.setAttribute('aria-label', course);
       button.setAttribute('aria-pressed', 'false');
-      button.textContent = path.labels[index];
       button.style.setProperty('--delay', index * 18 + 'ms');
-      const node = {button, vx: 0, vy: 0};
+      const node = {button, course, label: path.labels[index], vx: 0, vy: 0};
       courseNodes.push(node);
       courseArea.append(button);
       enableDrag(node, () => {
@@ -364,22 +343,12 @@
 
   function showSubjects() {
     switchArea(board);
-    panel.hidden = true;
     layout();
     selectedButton?.focus({preventScroll: true});
   }
 
   graph.querySelector('.km-back').addEventListener('click', showSubjects);
-  mobile.addEventListener('change', () => {
-    if (!selectedPath) return;
-    if (!mobile.matches && !graph.hidden) {
-      switchArea(board);
-      layout();
-      explore(selectedPath);
-    } else if (mobile.matches && !panel.hidden) {
-      showCourseGraph(selectedPath);
-    }
-  });
+  fullLabels.addEventListener('change', layoutCourses);
 
   function place(node, x, y) {
     node.button.style.left = x + 'px';
@@ -524,14 +493,17 @@
     button.type = 'button';
     button.className = 'km-node';
     button.setAttribute('aria-pressed', 'false');
-    button.setAttribute('aria-controls', 'km-title');
+    button.setAttribute('aria-controls', 'km-course-graph');
     const count = document.createElement('small');
     count.textContent = path.courses.length + ' courses';
     button.append(path.subject, count);
     board.append(button);
     const node = {button, index, path, vx: 0, vy: 0};
     nodes.push(node);
-    enableDrag(node, () => explore(path));
+    enableDrag(node, () => {
+      selectedButton = button;
+      showCourseGraph(path);
+    });
   });
 
   function enableDrag(node, select) {
@@ -581,11 +553,6 @@
     if (frame) cancelAnimationFrame(frame);
     frame = previous = 0;
     layout();
-  });
-  panel.querySelector('.km-close').addEventListener('click', () => {
-    panel.hidden = true;
-    selectedPath = null;
-    map.querySelector('.km-node[aria-pressed="true"]')?.focus({preventScroll: true});
   });
   new ResizeObserver(layoutCourses).observe(courseArea);
   new ResizeObserver(layout).observe(board);

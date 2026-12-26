@@ -10,8 +10,8 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css?v=shared-button-glow-1">
     <script src="locale-ar.js?v=punctuation-1" defer></script>
     <script src="i18n.js?v=punctuation-1" defer></script>
-<link rel="stylesheet" href="knowledge-map.css?v=course-label-padding-1">
-<script defer src="knowledge-map.js?v=course-label-padding-1"></script>
+<link rel="stylesheet" href="knowledge-map.css?v=course-graph-all-screens-1">
+<script defer src="knowledge-map.js?v=course-graph-all-screens-1"></script>
 </head>
 <body class="home-page">
 <canvas id="matrix" aria-hidden="true"></canvas>
@@ -35,7 +35,7 @@
     <div class="km-branches" role="group" aria-label="Subjects">
       <button type="button" class="km-reset" aria-label="Reset bubble positions" title="Reset positions">&#8634;</button>
     </div>
-    <div class="km-course-graph" aria-labelledby="km-course-title" role="group" hidden>
+    <div id="km-course-graph" class="km-course-graph" aria-labelledby="km-course-title" role="group" hidden>
       <div class="km-course-header">
         <button type="button" class="km-back">&larr; Subjects</button>
         <h3 id="km-course-title"></h3>
@@ -43,11 +43,6 @@
       <div class="km-course-nodes" aria-live="polite"></div>
       <output class="km-caption" aria-live="polite"></output>
     </div>
-    <section class="km-panel" aria-labelledby="km-title" hidden>
-      <button type="button" class="km-close" aria-label="Close courses">&times;</button>
-      <h3 id="km-title"></h3>
-      <ul></ul>
-    </section>
   </div>
 </section>
 <section class="home-about"><div class="container about-layout"><div><h2>I like knowing<br>how things work.</h2></div><div><p>That has taken me from soldering and wiring to writing software and testing applications for security flaws. At LinePal, I found and documented 14 vulnerabilities. At Conestoga, I founded a cybersecurity club that grew to more than 80 members.</p><p>I'm now studying computer science at Guelph and continuing to build, break, and figure things out.</p><a class="text-link" href="pages/experience.html">More about my experience ↗</a></div></div></section>
