@@ -56,6 +56,8 @@
 }
 .km-branches button {
   position: absolute;
+  left: 0;
+  top: 0;
   transform: translate(-50%, -50%);
   z-index: 1;
   user-select: none;
@@ -80,6 +82,7 @@
   touch-action: none;
   cursor: grab;
 }
+.km-node { overflow-wrap: anywhere; hyphens: auto; }
 .km-node small { color: var(--accent-cyan); font-size: .82em; font-weight: 500; }
 .km-core {
   position: absolute;
@@ -152,6 +155,10 @@ html[dir="rtl"] #km-course-title {
   clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 50%, 100% 100%, 0 100%);
 }
 @media (max-width: 650px) {
+  .km-glass #map-title {
+    inline-size: 62%;
+    overflow-wrap: anywhere;
+  }
   /* Both prompts share a row sized to the taller text at this width. */
   .km-glass > p {
     display: grid;
@@ -186,6 +193,8 @@ html[dir="rtl"] #km-course-title {
 .km-course-nodes { position: relative; min-height: 0; }
 .km-course-nodes .km-course-node {
   position: absolute;
+  left: 0;
+  top: 0;
   transform: translate(-50%,-50%);
   box-sizing: border-box;
   padding: 0 calc(var(--size) * .07);
@@ -250,4 +259,12 @@ html[dir="rtl"] #km-course-title {
 .km-course-nodes .km-match:is([aria-pressed=true], :hover, .dragging) {
   background: #ff334433;
   box-shadow: 0 0 18px #ff334499;
+}
+
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .km-glass { --map-height: clamp(320px, 85svh, 400px); }
+  .km-glass .km-branches, .km-course-graph { min-height: 0; }
+  .km-branches .km-node { width: clamp(85px, 25svh, 110px); font-size: .75rem; }
+  .km-course-nodes .km-course-node { font-size: clamp(10px, calc(var(--size) * .18), 14px); }
+  .km-course-graph { grid-template-rows: auto minmax(0, 1fr) 4rem; }
 }

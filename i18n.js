@@ -13,7 +13,7 @@
         if (code === 'en' || code === 'ar') return Promise.resolve();
         if (!loadedLanguages.has(code)) loadedLanguages.set(code, new Promise((resolve, reject) => {
             const script = document.createElement('script');
-            script.src = new URL('locale-' + code + '.js?v=experience-periods-1', assetRoot).href;
+            script.src = new URL('locale-' + code + '.js?v=map-locales-1', assetRoot).href;
             script.onload = resolve;
             script.onerror = () => { loadedLanguages.delete(code); script.remove(); reject(new Error('Language could not be loaded')); };
             document.head.append(script);
@@ -31,6 +31,7 @@
         if (language === 'en') return source;
         const key = normalize(source);
         const entries = language === 'ar' ? dictionary : window.PORTFOLIO_LOCALES[language];
+        if (Object.hasOwn(entries, source)) return entries[source];
         if (Object.hasOwn(entries, key)) return entries[key];
         const title = key.match(/^(.+) - (Abd Ulrahman Mardini|Jaden Mardini)$/);
         if (title) return translate(title[1]) + ' - ' + (language === 'ar' ? 'عبد الرحمن مارديني' : title[2]);
@@ -41,6 +42,8 @@
         if (skill.length === 2) return translate(skill[0]) + ' — ' + translate('View project') + ': ' + translate(skill[1]);
         return source;
     }
+
+    window.portfolioTranslate = translate;
 
     function translateText(node) {
         if (!node.parentElement || node.parentElement.closest(ignored) || !node.nodeValue.trim()) return;
@@ -94,7 +97,7 @@
             option.setAttribute('aria-pressed', String(option.dataset.language === language));
         });
         if (changed) document.dispatchEvent(new Event('portfolio-language-change'));
-        observer?.observe(document.body, { subtree: true, childList: true, characterData: true });
+        observer?.observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: attributes });
     }
 
     async function initialize() {
@@ -127,13 +130,28 @@
             if (!selection) language = preferred;
         } catch { /* Keep the English page usable if the locale is unavailable. */ }
         if (status && !selection) status.textContent = translate('Choose your language.');
-        observer = new MutationObserver(() => {
-            if (scheduled) return;
+        observer = new MutationObserver(records => {
+            if (scheduled || records.every(({target}) =>
+                (target.parentElement && target.nodeType === Node.TEXT_NODE ? target.parentElement : target)
+                    .closest?.(ignored))) return;
             scheduled = true;
             queueMicrotask(() => { scheduled = false; applyLanguage(); });
         });
         applyLanguage();
     }
+    window.addEventListener('pageshow', async event => {
+        if (!event.persisted) return;
+        try {
+            const saved = localStorage.getItem('portfolio-language');
+            if (!supported.includes(saved) || saved === language) return;
+            await loadLanguage(saved);
+            if (saved !== localStorage.getItem('portfolio-language')) return;
+            language = saved;
+            applyLanguage();
+            const status = document.querySelector('.language-options small');
+            if (status) status.textContent = translate('Choose your language.');
+        } catch { /* Keep the restored page usable if storage or the locale is unavailable. */ }
+    });
     if (document.readyState === 'complete') initialize();
     else document.addEventListener('DOMContentLoaded', initialize, { once: true });
 })();

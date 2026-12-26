@@ -86,9 +86,15 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     function reveal(page) {
         if (page === visible) return;
-        if (visible) visible.style.opacity = '0';
+        if (visible) {
+            visible.style.opacity = '0';
+            visible.dispatchEvent(new Event('preview-visibility'));
+        }
         visible = page;
-        if (page) page.style.opacity = '1';
+        if (page) {
+            page.style.opacity = '1';
+            page.dispatchEvent(new Event('preview-visibility'));
+        }
     }
     function loadPreview(index) {
         const [name, url] = sections[index];
@@ -253,7 +259,7 @@ document.addEventListener('DOMContentLoaded', () => {
     stage.querySelector('.dial-confirm').onclick = confirmSelection;
     dialog.onclick = e => {
         if (e.target.closest('button, a, .language-menu')) return;
-        if (stage.contains(e.target) && gesture?.moved) return;
+        if (gesture?.moved) return;
         confirmSelection();
     };
     dialog.onclose = () => {
@@ -309,24 +315,43 @@ document.addEventListener('DOMContentLoaded', () => {
         snap(Math.round(target) + Math.sign(wheelDelta));
         wheelDelta = 0;
     }, {passive:false});
-    stage.onpointerdown = e => {
-        if (e.target.closest('.dial-confirm') || !e.isPrimary || e.button !== 0) return;
-        cancelAnimationFrame(rollFrame);
-        gesture = {id:e.pointerId, y:e.clientY, offset, moved:false};
+    dialog.onpointerdown = e => {
+        if (!e.isPrimary || e.button !== 0 || closing) return;
+        gesture = null;
+        if (e.target.closest('.dial-trigger, .dial-confirm, .dial-sound, .language-menu, a')) return;
+        if (e.pointerType === 'mouse' && !stage.contains(e.target)) return;
+        gesture = {
+            id: e.pointerId, x: e.clientX, y: e.clientY, moved: false,
+            threshold: e.pointerType === 'mouse' ? 5 : 10
+        };
     };
-    stage.onpointermove = e => {
+    dialog.onpointermove = e => {
         if (gesture?.id !== e.pointerId) return;
+        const dx = e.clientX - gesture.x;
         const dy = gesture.y - e.clientY;
-        if (!gesture.moved && Math.abs(dy) < 5) return;
-        gesture.moved = true;
-        stage.setPointerCapture(e.pointerId);
-        offset = gesture.offset + dy / Math.min(85, stage.clientHeight / 5);
+        if (!gesture.moved) {
+            if (Math.max(Math.abs(dx), Math.abs(dy)) < gesture.threshold) return;
+            // Lock the axis so diagonal finger drift cannot reverse the wheel.
+            gesture.horizontal = Math.abs(dx) > Math.abs(dy);
+            gesture.start = offset;
+            gesture.moved = true;
+            cancelAnimationFrame(rollFrame);
+            dialog.setPointerCapture(e.pointerId);
+        }
+        const distance = gesture.horizontal ? dx : dy;
+        const stride = Math.max(56, Math.min(85, stage.clientHeight / 5));
+        offset = gesture.start + distance / stride;
+        target = Math.round(offset);
         render();
     };
-    stage.onpointerup = stage.onpointercancel = e => {
+    function finishGesture(e) {
         if (gesture?.id !== e.pointerId) return;
         gesture.id = null;
         if (gesture.moved) snap(Math.round(offset));
+    }
+    dialog.onpointerup = dialog.onpointercancel = finishGesture;
+    dialog.onlostpointercapture = e => {
+        if (e.target === dialog) finishGesture(e);
     };
 });
 

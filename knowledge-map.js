@@ -351,11 +351,17 @@
     "Macroeconomics": ["Kalpesh Kotecha"]
   };
 
+  const t = window.portfolioTranslate;
+  const shortTitle = (course, label) => {
+    const key = 'Short: ' + course;
+    const value = t(key);
+    return value === key ? label : value;
+  };
   const map = document.querySelector('#knowledge-map');
   const board = map.querySelector('.km-branches');
   const core = board.querySelector('.km-core');
   const graph = map.querySelector('.km-course-graph');
-  const fullLabels = matchMedia('(min-width: 768px)');
+  const fullLabels = matchMedia('(min-width: 768px) and (not ((max-height: 500px) and (pointer: coarse)))');
   let selectedButton = null;
   const allSubjects = [];
   let nodes = allSubjects;
@@ -372,7 +378,9 @@
     for (const node of allSubjects) {
       const {subject, courses, labels} = node.path;
       courses.forEach((course, i) => {
-        const text = normalize([subject, course, labels[i], ...(professors[course] || [])].join(' '));
+        const names = professors[course] || [];
+        const text = normalize([subject, course, labels[i], t(subject), t(course),
+          shortTitle(course, labels[i]), ...names, ...names.map(t)].join(' '));
         if (query && terms.every(term => text.includes(term))) matches.add(course);
       });
       node.button.hidden = Boolean(query) && !courses.some(course => matches.has(course));
@@ -404,9 +412,29 @@
   description.dataset.alternate = coursePrompt;
   description.replaceChildren(promptText);
 
+  promptText.dataset.noTranslate = '';
+  caption.dataset.noTranslate = '';
+  graph.querySelector('h3').dataset.noTranslate = '';
+
+  function updatePrompt(area) {
+    promptText.textContent = t(area === board ? subjectPrompt : coursePrompt);
+    description.dataset.alternate = t(area === board ? coursePrompt : subjectPrompt);
+  }
+
+  function updateCaption(course) {
+    caption.classList.toggle('km-hint', !course);
+    if (!course) {
+      caption.textContent = t('Tap a bubble for the full course name');
+      return;
+    }
+    const names = professors[course]?.map(name => t('Professor {name}').replace('{name}', t(name)));
+    caption.textContent = names?.length
+      ? t(course) + '\n' + t('Taught by {names}').replace('{names}', names.join(t(' and ')))
+      : t(course);
+  }
+
   function switchArea(area) {
-    promptText.textContent = area === board ? subjectPrompt : coursePrompt;
-    description.dataset.alternate = area === board ? coursePrompt : subjectPrompt;
+    updatePrompt(area);
     cancelAnimationFrame(frame);
     frame = previous = 0;
     drag = null;
@@ -448,7 +476,8 @@
     // Compare all labels at the same font size, independent of the previous layout.
     ctx.font = font.fontWeight + ' 16px ' + font.fontFamily;
     const lengths = courseNodes.map(node => {
-      node.button.textContent = wide ? node.course : node.label;
+      node.button.setAttribute('aria-label', t(node.course));
+      node.button.textContent = wide ? t(node.course) : shortTitle(node.course, node.label);
       return ctx.measureText(node.button.textContent).width;
     });
     const shortest = Math.min(...lengths);
@@ -497,9 +526,8 @@
 
   function showCourseGraph(path) {
     switchArea(courseArea);
-    graph.querySelector('h3').textContent = path.subject;
-    caption.classList.add('km-hint');
-    caption.textContent = 'Tap a bubble for the full course name';
+    graph.querySelector('h3').textContent = t(path.subject);
+    updateCaption();
     courseArea.replaceChildren();
     courseNodes.length = 0;
     path.courses.forEach((course, index) => {
@@ -507,18 +535,14 @@
       button.type = 'button';
       button.className = 'km-course-node';
       button.classList.toggle('km-match', matches.has(course));
-      button.setAttribute('aria-label', course);
+      button.dataset.noTranslate = '';
       button.setAttribute('aria-pressed', 'false');
       button.style.setProperty('--delay', index * 18 + 'ms');
       const node = {button, course, label: path.labels[index], vx: 0, vy: 0};
       courseNodes.push(node);
       courseArea.append(button);
       enableDrag(node, () => {
-        caption.classList.remove('km-hint');
-        const names = professors[course];
-        caption.textContent = names
-          ? course + '\nTaught by ' + names.map(name => 'Professor ' + name).join(' and ')
-          : course;
+        updateCaption(course);
         wake();
         courseNodes.forEach(item => item.button.setAttribute('aria-pressed', String(item === node)));
       });
@@ -537,8 +561,8 @@
   fullLabels.addEventListener('change', layoutCourses);
 
   function place(node, x, y) {
-    node.button.style.left = x + 'px';
-    node.button.style.top = y + 'px';
+    // Move without reflow. The separate transform still handles centering and scale.
+    node.button.style.translate = x + 'px ' + y + 'px';
   }
 
   const wires = document.createElement('canvas');
@@ -749,10 +773,12 @@
     const courses = activeArea === courseArea;
     const bounds = mapBounds();
     const width = activeArea.clientWidth, height = activeArea.clientHeight;
+    // Read each diameter once per frame, including the current breathing scale.
+    for (const node of particles) node.radius = node.button.offsetWidth * (node.scale ?? 1) / 2;
     const passes = courses ? (drag?.moved ? 20 : 6) : 12;
     for (let pass = 0; pass < passes; pass++) {
       particles.forEach((node, i) => {
-        const radius = node.button.offsetWidth * (node.scale ?? 1) / 2;
+        const radius = node.radius;
         const boundaries = [
           ['x', 'vx', (bounds?.left ?? 0) + radius, (bounds?.right ?? width) - radius],
           ['y', 'vy', (bounds?.top ?? 0) + radius, (bounds?.bottom ?? height) - radius]
@@ -785,12 +811,13 @@
           }
         });
         for (const box of bounds.obstacles) repelText(node, radius, box, bounds, width);
-        particles.slice(i + 1).forEach(other => {
+        for (let j = i + 1; j < particles.length; j++) {
+          const other = particles[j];
           let dx = other.x - node.x;
           let dy = other.y - node.y;
           let distance = Math.hypot(dx, dy);
-          const minDistance = radius + other.button.offsetWidth * (other.scale ?? 1) / 2 + 3;
-          if (distance >= minDistance) return;
+          const minDistance = radius + other.radius + 3;
+          if (distance >= minDistance) continue;
           if (distance < .01) { dx = 1; dy = 0; distance = 1; }
           const nx = dx / distance, ny = dy / distance;
           const overlap = minDistance - distance;
@@ -809,7 +836,7 @@
             if (!fixedB) { other.vx += impulse * nx * shareB; other.vy += impulse * ny * shareB; }
           }
           if (overlap > .1) active = true;
-        });
+        }
       });
     }
     particles.forEach(node => place(node, node.x, node.y));
@@ -832,6 +859,7 @@
     button.setAttribute('aria-pressed', 'false');
     button.setAttribute('aria-controls', 'km-course-graph');
     const count = document.createElement('small');
+    button.dataset.noTranslate = '';
     count.textContent = path.courses.length + ' courses';
     button.append(path.subject, count);
     board.append(button);
@@ -841,6 +869,21 @@
       selectedButton = button;
       showCourseGraph(path);
     });
+  });
+
+  document.addEventListener('portfolio-language-change', () => {
+    updatePrompt(activeArea);
+    for (const {button, path} of allSubjects) {
+      button.firstChild.nodeValue = t(path.subject);
+      button.querySelector('small').textContent = t('{n} courses').replace('{n}',
+        path.courses.length.toLocaleString(document.documentElement.lang));
+      if (button === selectedButton) graph.querySelector('h3').textContent = t(path.subject);
+    }
+    filterCourses();
+    if (activeArea === courseArea) {
+      updateCaption(courseNodes.find(n => n.button.getAttribute('aria-pressed') === 'true')?.course);
+      layoutCourses();
+    }
   });
 
   function enableDrag(node, select) {

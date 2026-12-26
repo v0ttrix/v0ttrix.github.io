@@ -35,12 +35,23 @@
     let currentTitle = '';
     title.setAttribute('aria-hidden', 'true');
 
+    title.dataset.noTranslate = '';
+    function localizeSlide(project) {
+        const t = window.portfolioTranslate || (value => value);
+        currentTitle = t(project.title);
+        link.setAttribute('aria-label', t('View project') + ': ' + currentTitle);
+    }
+    document.addEventListener('portfolio-language-change', () => {
+        cancelAnimationFrame(typingFrame);
+        localizeSlide(projects.find(project => project.id === card.dataset.slide));
+        title.textContent = currentTitle;
+    });
+
     function show(project, photo) {
         card.dataset.slide = project.id;
         photo.alt = project.alt;
-        link.setAttribute('aria-label', link.textContent + ' ' + project.title);
         const previousTitle = previewSlide && !currentTitle ? project.title : title.textContent;
-        currentTitle = project.title;
+        localizeSlide(project);
         cancelAnimationFrame(typingFrame);
         const start = performance.now();
         function type(now) {
@@ -174,43 +185,48 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
         return { tangent, cosine, sine, radius, nearDistance, farDistance,
             shadow: smoothstep(model.shadowHigh, model.shadowLow, Math.cos(lightPhi)) };
     }
-    // Same material sequence as MeshDefaultMaterial: light, core shadow, then depth fog.
-    function surfaceColor(base, x, y, state, view) {
-        const [light, fogA, fogB, shadow] = state.colors;
-        const core = base.map((value, i) => {
-            const lit = value * light[i] * state.intensity;
-            return lit + (value * shadow[i] - lit) * view.shadow;
-        });
-        const amplitude = view.farDistance - view.nearDistance;
-        const near = view.nearDistance + state.fogRange[0] * amplitude;
-        const far = view.nearDistance + state.fogRange[1] * amplitude;
-        const depth = view.radius * view.cosine / (view.cosine - (1 - 2 * y) * view.tangent * view.sine);
-        const strength = smoothstep(near, far, depth);
-        const blend = smoothstep(0, 1, Math.hypot(x, y));
-        return core.map((value, i) => {
-            const fog = fogA[i] + (fogB[i] - fogA[i]) * blend;
-            return value + (fog - value) * strength;
-        });
-    }
-    function tintLayer(layer, base, state, view) {
-        const target = layer.getContext('2d');
-        const data = target.createImageData(layer.width, layer.height);
-        for (let y = 0; y < layer.height; y++) {
-            for (let x = 0; x < layer.width; x++) {
-                const color = surfaceColor(base, (x + .5) / layer.width, (y + .5) / layer.height, state, view);
-                const offset = (y * layer.width + x) * 4;
-                for (let i = 0; i < 3; i++) data.data[offset + i] = srgb(Math.max(0, color[i])) * 255;
-                data.data[offset + 3] = 255;
-            }
-        }
-        target.putImageData(data, 0, 0);
+    // The three materials share the same fog field. Only the lighting differs.
+    const tintSize = 64;
+    const blend = new Float64Array(tintSize * tintSize);
+    const strengths = new Float64Array(tintSize);
+    const pixels = new ImageData(tintSize, tintSize);
+    for (let i = 0; i < blend.length; i++) {
+        const x = (i % tintSize + .5) / tintSize;
+        const y = (Math.floor(i / tintSize) + .5) / tintSize;
+        blend[i] = smoothstep(0, 1, Math.hypot(x, y));
     }
     function updateLayers() {
         const state = palette(Date.now());
         const view = renderView(state.progress);
-        tintLayer(backgroundLayer, floorColor, state, view);
-        tintLayer(markTint, gridColor, state, view);
-        tintLayer(lineTint, lineColor, state, view);
+        const [light, fogA, fogB, shadow] = state.colors;
+        const amplitude = view.farDistance - view.nearDistance;
+        const near = view.nearDistance + state.fogRange[0] * amplitude;
+        const far = view.nearDistance + state.fogRange[1] * amplitude;
+        for (let row = 0; row < tintSize; row++) {
+            const y = (row + .5) / tintSize;
+            const depth = view.radius * view.cosine / (view.cosine - (1 - 2 * y) * view.tangent * view.sine);
+            strengths[row] = smoothstep(near, far, depth);
+        }
+        function tint(layer, base) {
+            const core = base.map((value, i) => {
+                const lit = value * light[i] * state.intensity;
+                return lit + (value * shadow[i] - lit) * view.shadow;
+            });
+            const data = pixels.data;
+            for (let point = 0; point < blend.length; point++) {
+                const strength = strengths[Math.floor(point / tintSize)];
+                for (let i = 0; i < 3; i++) {
+                    const fog = fogA[i] + (fogB[i] - fogA[i]) * blend[point];
+                    const color = core[i] + (fog - core[i]) * strength;
+                    data[point * 4 + i] = srgb(Math.max(0, color)) * 255;
+                }
+                data[point * 4 + 3] = 255;
+            }
+            layer.getContext('2d').putImageData(pixels, 0, 0);
+        }
+        tint(backgroundLayer, floorColor);
+        tint(markTint, gridColor);
+        tint(lineTint, lineColor);
     }
     // Cache geometry separately: the source materials colour both lines and marks,
     // without the old brightness normalization that muted the blue phase.
@@ -282,7 +298,7 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
         const colorLayer = () => {
             const layer = document.createElement('canvas');
-            layer.width = layer.height = 64;
+            layer.width = layer.height = tintSize;
             return layer;
         };
         backgroundLayer = colorLayer(); markTint = colorLayer(); lineTint = colorLayer();
@@ -299,8 +315,17 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
         draw(gridOffset());
         lastColorFrame = performance.now();
     }
+    // Preloaded dial destinations only need a live canvas when visible.
+    const host = window.frameElement;
+    const preview = host?.parentElement?.classList.contains('dial-previews') ? host : null;
+    const visible = () => !document.hidden && (!preview || preview.style.opacity === '1');
+    preview?.addEventListener('preview-visibility', () => {
+        cancelAnimationFrame(animationFrame);
+        lastColorFrame = -Infinity;
+        if (visible() && !motionPreference.matches) animationFrame = requestAnimationFrame(animate);
+    });
     function animate(timestamp) {
-        if (document.hidden || motionPreference.matches) return;
+        if (!visible() || motionPreference.matches) return;
         const scrollOffset = gridOffset();
         const colorsChanged = timestamp - lastColorFrame >= colorInterval;
         if (colorsChanged) {
@@ -313,7 +338,7 @@ const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     function updateAnimation() {
         cancelAnimationFrame(animationFrame);
         lastColorFrame = -Infinity;
-        if (!document.hidden) {
+        if (visible()) {
             updateLayers();
             draw(gridOffset());
             if (!motionPreference.matches) animationFrame = requestAnimationFrame(animate);
@@ -519,6 +544,8 @@ document.addEventListener('DOMContentLoaded', () => {
     highlightProjects();
 });
 
+const phoneLayout = matchMedia('(max-width: 768px), (max-height: 500px) and (pointer: coarse)');
+
 // Independent reference columns: opening a quote only pushes down its own column.
 document.addEventListener('DOMContentLoaded', () => {
     const grid = document.querySelector('.references-grid');
@@ -527,7 +554,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!cards.length) return;
     let currentColumns = 0;
     const layout = () => {
-        const count = window.innerWidth <= 768 ? 1 : Math.max(1, Math.min(3, Math.floor((grid.clientWidth + 24) / 324)));
+        const count = phoneLayout.matches ? 1 : Math.max(1, Math.min(3, Math.floor((grid.clientWidth + 24) / 324)));
         if (count === currentColumns) return;
         currentColumns = count;
         const columns = Array.from({ length: count }, () => {
@@ -540,6 +567,7 @@ document.addEventListener('DOMContentLoaded', () => {
         grid.style.gridTemplateColumns = `repeat(${count}, minmax(0, 1fr))`;
     };
     layout();
+    phoneLayout.addEventListener('change', layout);
     new ResizeObserver(layout).observe(grid);
     window.addEventListener('resize', layout);
 });
@@ -629,7 +657,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cards = [...grid.querySelectorAll(':scope > .cert-card')];
     let currentColumns = 0;
     const layout = () => {
-        const count = Math.max(1, Math.min(3, Math.floor((grid.clientWidth + 40) / 340)));
+        const count = phoneLayout.matches ? 1 : Math.max(1, Math.min(3, Math.floor((grid.clientWidth + 40) / 340)));
         if (count === currentColumns) return;
         currentColumns = count;
         const columns = Array.from({ length: count }, () => {
@@ -642,6 +670,7 @@ document.addEventListener('DOMContentLoaded', () => {
         grid.style.gridTemplateColumns = `repeat(${count}, minmax(0, 1fr))`;
     };
     layout();
+    phoneLayout.addEventListener('change', layout);
     new ResizeObserver(layout).observe(grid);
 });
 
@@ -662,7 +691,7 @@ document.addEventListener('click', event => {
     if (!details) return;
     event.preventDefault();
     const desktopReference = link.dataset.desktopReference;
-    const secondDetails = desktopReference && matchMedia('(width > 768px)').matches
+    const secondDetails = desktopReference && !phoneLayout.matches
         ? document.getElementById(desktopReference)?.querySelector('details')
         : null;
     for (const reference of card.closest('.references-grid').querySelectorAll('.reference-details')) {
