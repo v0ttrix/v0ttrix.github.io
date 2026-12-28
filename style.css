@@ -2435,6 +2435,10 @@ html:lang(ar) .dial-item { white-space: nowrap; gap: 6px; }
 
 /* Keep the fixed header clearance separate from the gap above the first item. */
 body:not(.home-page, :has(> .back-btn)), body > .back-btn { --header-gap: clamp(8px, 1vw, 12px); }
+.home-page > main {
+    --header-gap: clamp(24px, 3vw, 40px);
+    padding-block-start: calc(var(--home-card-gap) + var(--header-gap));
+}
 body:has(.dial-trigger) > section:first-of-type,
 body:has(.dial-trigger) > main > section:first-of-type,
 body:has(.dial-trigger) > main.project-detail,
