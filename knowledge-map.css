@@ -35,7 +35,7 @@
     margin-bottom: 80px;
   }
 }
-.km-glass:has(.km-branches[hidden]) > .km-logo { display: none; }
+.km-glass:has(.km-branches[hidden]) > .km-logo { visibility: hidden; }
 #km-search { clear: both; }
 .km-glass > p { color: var(--text-secondary); margin: 10px 0 20px; }
 .km-branches {
@@ -225,7 +225,7 @@ html[dir="rtl"] #km-course-title {
 }
 
 @media (min-width: 768px) {
-  .km-branches, .km-course-graph { min-height: 560px; }
+  .km-glass { --map-height: clamp(440px, 48vw, 540px); }
   .km-course-nodes .km-course-node {
 
     font-size: clamp(.7rem, calc(var(--size) * .102), .95rem);
