@@ -371,6 +371,13 @@ document.querySelectorAll('a[href^="#"]:not(.reference-ribbon)').forEach(anchor 
         const target = id && document.getElementById(id);
         if (target) {
             event.preventDefault();
+            if (anchor.classList.contains('reference-return')) {
+                const references = anchor.closest('.references-grid');
+                references?.querySelectorAll('.reference-details[open]').forEach(details => {
+                    details.open = false;
+                });
+                target.focus({ preventScroll: true });
+            }
             target.scrollIntoView({ behavior: motionPreference.matches ? 'instant' : 'smooth', block: 'start' });
             history.replaceState(null, '', `#${id}`);
         }

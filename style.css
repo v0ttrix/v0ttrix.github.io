@@ -807,6 +807,10 @@ html[dir="rtl"] .stats-track > * { direction: rtl; }
 .home-about { background: var(--bg-card); border-block: 1px solid var(--border-color); }
 .about-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 70px; }
 .about-layout p:not(.eyebrow) { color: var(--text-secondary); margin-bottom: 20px; font-size: 1.1rem; line-height: 1.8; }
+.home-page .about-layout p a {
+    color: var(--accent-green);
+    text-shadow: 0 0 9px rgb(255 51 68 / .55);
+}
 .home-contact { text-align: center; }
 .home-contact p:not(.eyebrow) { color: var(--text-secondary); margin: 20px auto 30px; }
 .home-contact .btn { overflow-wrap: anywhere; }
@@ -1970,7 +1974,7 @@ body #references .references-grid .reference-card {
     }
 }
 
-body :is(.btn, .back-btn, .startup-controls button, .skill-project-link):not(:disabled):not([aria-disabled="true"]):active {
+body :is(.btn, .back-btn, .startup-controls button, .skill-project-link, .reference-return):not(:disabled):not([aria-disabled="true"]):active {
     background: rgba(217, 31, 57, .22);
     border-color: var(--accent-green);
     color: #ff4a60;
@@ -2003,7 +2007,7 @@ body :is(.btn, .back-btn, .startup-controls button, .skill-project-link):not(:di
     user-select: none;
 }
 
-#experience-ccsa { scroll-margin-top: 125px; }
+:is(#experience-ccsa, #experience-linepal, #experience-clarinexus) { scroll-margin-top: 125px; }
 .reference-return { width: fit-content; margin-inline: auto 0; text-decoration: none; }
 
 @media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
@@ -2013,6 +2017,15 @@ body :is(.btn, .back-btn, .startup-controls button, .skill-project-link):not(:di
     #experience { padding-bottom: 8px; }
     #experience + #references { padding-top: 8px; }
     #experience + #references .section-title { margin-bottom: 18px; }
+    #experience + #references .references-grid { gap: 16px; }
+    body #experience + #references .references-grid .reference-card { padding-block: 10px; }
+    #experience + #references .reference-author { margin-bottom: 4px; }
+    #experience + #references .reference-details summary {
+        min-height: 44px;
+        padding-block: 6px;
+        border-top: 0;
+    }
+    #experience + #references .reference-profile { margin-top: 0; }
 }
 
 @media (max-width: 768px), (max-height: 500px) and (pointer: coarse) {
@@ -2436,9 +2449,9 @@ html:lang(ar) .dial-item { white-space: nowrap; gap: 6px; }
 /* Keep the fixed header clearance separate from the gap above the first item. */
 body:not(.home-page, :has(> .back-btn)), body > .back-btn { --header-gap: clamp(8px, 1vw, 12px); }
 .home-page > main {
-    --header-gap: clamp(24px, 3vw, 40px);
-    padding-block-start: calc(var(--home-card-gap) + var(--header-gap));
+    padding-block-start: var(--home-card-gap);
 }
+.home-page > main > #hero { --header-gap: 0px; }
 body:has(.dial-trigger) > section:first-of-type,
 body:has(.dial-trigger) > main > section:first-of-type,
 body:has(.dial-trigger) > main.project-detail,
