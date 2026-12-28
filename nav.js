@@ -71,7 +71,18 @@ document.addEventListener('DOMContentLoaded', () => {
           ${sections.map(([name], i) => `<button class="dial-item"><span dir="auto">${name}</span><small>[0${i+1}]</small></button>`).join('')}
         </div>
       </div>`;
+    dialog.insertAdjacentHTML('beforeend', `
+        <div class="dial-rail">
+            <input type="range" min="0" max="${sections.length - 1}" step="1" aria-label="Navigation section">
+            <div class="dial-rail-track" aria-hidden="true">
+                ${sections.map(() => '<span></span>').join('')}
+                <output class="dial-rail-number"></output>
+            </div>
+        </div>`);
     document.body.append(dialog);
+    const rail = dialog.querySelector('.dial-rail');
+    const railInput = rail.querySelector('input');
+    const railNumber = rail.querySelector('output');
     const stage = dialog.querySelector('.dial-stage');
     const items = [...stage.querySelectorAll('.dial-item')];
     const ring = stage.querySelector('svg g');
@@ -179,7 +190,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function render(settled = true) {
         ring.style.transform = `translate(430px, 280px) rotate(${-stepAngle * offset}deg)`;
         const next = wrap(Math.round(offset));
+        rail.style.setProperty('--rail-progress', `${next / (sections.length - 1) * 100}%`);
         if (selected !== next) {
+            railInput.value = next;
+            railInput.setAttribute('aria-valuetext', sections[next][0]);
+            railNumber.textContent = `0${next + 1}`;
             if (selected != null) clickSound();
             selected = next;
 
@@ -283,11 +298,11 @@ document.addEventListener('DOMContentLoaded', () => {
         selected = null;
         offset = target = initialIndex;
         dialog.showModal();
+        alignDialHeader();
         dialog.dispatchEvent(new Event('dial-open'));
         measureStage();
         render();
         preparePreviews();
-        alignDialHeader();
         if (!reduced.matches) {
             opening = stage.animate([tucked, expanded], {
                 duration: 300, easing: 'ease-out'
@@ -305,12 +320,31 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     dialog.querySelector('.dial-trigger').onclick = confirmSelection;
     stage.querySelector('.dial-confirm').onclick = confirmSelection;
+    let railPointer = null;
+    railInput.onpointerdown = e => {
+        if (e.isPrimary && e.button === 0) railPointer = e.pointerId;
+    };
+    railInput.oninput = () => {
+        if (closing || dialog.classList.contains('dial-closing')) return;
+        cancelAnimationFrame(rollFrame);
+        offset = target = railInput.valueAsNumber;
+        render();
+    };
+    window.addEventListener('pointerup', e => {
+        if (e.pointerId !== railPointer) return;
+        railPointer = null;
+        if (dialog.open) confirmSelection();
+    });
+    window.addEventListener('pointercancel', e => {
+        if (e.pointerId === railPointer) railPointer = null;
+    });
     dialog.onclick = e => {
-        if (e.target.closest('button, a, .language-menu')) return;
+        if (e.target.closest('button, a, .language-menu, .dial-rail')) return;
         if (gesture?.moved) return;
         confirmSelection();
     };
     dialog.onclose = () => {
+        railPointer = null;
         dialog.classList.remove('dial-closing', 'dial-navigating');
         previews.getAnimations().forEach(animation => animation.cancel());
         cancelAnimationFrame(rollFrame);
@@ -352,6 +386,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     dialog.onkeydown = e => {
         if (closing || languageMenu.open) return;
+        if (e.target === railInput) {
+            if (e.key === 'Enter') confirmSelection();
+            return;
+        }
         if (!['ArrowUp', 'ArrowDown'].includes(e.key)) return;
         e.preventDefault();
         snap(Math.round(target) + (e.key === 'ArrowDown' ? 1 : -1));
@@ -370,7 +408,7 @@ document.addEventListener('DOMContentLoaded', () => {
     dialog.onpointerdown = e => {
         if (!e.isPrimary || e.button !== 0 || closing) return;
         gesture = null;
-        if (e.target.closest('.dial-trigger, .dial-confirm, .dial-sound, .language-menu, a')) return;
+        if (e.target.closest('.dial-trigger, .dial-confirm, .dial-sound, .language-menu, .dial-rail, a')) return;
         if (e.pointerType === 'mouse' && !stage.contains(e.target)) return;
         gesture = {
             id: e.pointerId, x: e.clientX, y: e.clientY, moved: false,

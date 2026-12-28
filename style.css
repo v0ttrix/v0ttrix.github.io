@@ -1448,7 +1448,20 @@ body .back-btn:active,
 .language-menu summary { list-style: none; display: flex; align-items: center; gap: 8px; cursor: pointer; }
 .language-menu summary::-webkit-details-marker { display: none; }
 .language-caret { font-size: .7rem; }
-.language-options { position: absolute; inset: calc(100% + 12px) 0 auto auto; width: min(270px, calc(100vw - 32px)); padding: 16px; border: 1px solid rgba(255,255,255,.2); border-radius: 14px; background: #121214; color: #eee; box-shadow: 0 12px 32px #0008; z-index: 100; }
+.language-options {
+    position: absolute;
+    inset: calc(100% + 12px) 0 auto auto;
+    width: min(270px, calc(100vw - 32px));
+    padding: 16px;
+    border: 1px solid rgba(255, 255, 255, .16);
+    border-radius: 14px;
+    background: rgba(18, 13, 20, .66);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    color: #eee;
+    box-shadow: 0 12px 32px #0008;
+    z-index: 100;
+}
 .language-options label { display: block; margin-bottom: 10px; font-size: .85rem; }
 .language-options select { width: 100%; padding: 10px; border: 1px solid #555; border-radius: 8px; background: #202023; color: #fff; font: inherit; cursor: pointer; }
 .language-options small { display: block; margin-top: 10px; color: #bbb; font-size: .75rem; line-height: 1.5; }
@@ -2291,6 +2304,130 @@ html:lang(ar) .dial-item { white-space: nowrap; gap: 6px; }
     border-color: rgba(255, 255, 255, .16);
 }
 .dial-trigger { border-color: var(--accent-cyan); }
+
+.dial-rail { display: none; }
+
+@media (max-width: 650px), (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+    #rotary-nav::before, #rotary-nav::after {
+        height: 100%;
+    }
+    #rotary-nav::before {
+        -webkit-backdrop-filter: blur(36px);
+        backdrop-filter: blur(36px);
+        --dial-soft-edge:
+            radial-gradient(ellipse 78% 70% at 73% 29%,
+                black 36%, rgba(0,0,0,.76) 57%, rgba(0,0,0,.2) 81%, transparent 100%)
+                right top / 100% min(250px, 65dvh) no-repeat,
+            linear-gradient(to left, black 12%, rgba(0,0,0,.85) 38%, transparent)
+                right top / min(135px, 40vw) 100% no-repeat;
+        -webkit-mask: var(--dial-soft-edge);
+        mask: var(--dial-soft-edge);
+    }
+    #rotary-nav::after {
+        background:
+            radial-gradient(ellipse 78% 70% at 73% 29%,
+                rgba(0,0,0,.28) 30%, rgba(0,0,0,.12) 61%, transparent 100%)
+                right top / 100% min(250px, 65dvh) no-repeat,
+            linear-gradient(to left, rgba(0,0,0,.24), transparent)
+                right top / min(135px, 40vw) 100% no-repeat;
+    }
+    .dial-rail {
+        --rail-amber: #ff8c1a;
+        display: block;
+        position: absolute;
+        z-index: 1;
+        right: calc(100% - var(--trigger-x) - 43px);
+        top: clamp(112px, 28dvh, 260px);
+        bottom: calc(112px + env(safe-area-inset-bottom));
+        width: 44px;
+        animation: dial-rail-enter 260ms ease-out;
+        transition: opacity 200ms ease, transform 200ms ease;
+    }
+    .dial-closing .dial-rail {
+        opacity: 0;
+        transform: translateX(16px);
+        pointer-events: none;
+    }
+    .dial-rail input {
+        appearance: none;
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        writing-mode: vertical-lr;
+        direction: ltr;
+        opacity: 0;
+        cursor: ns-resize;
+    }
+    .dial-rail input::-webkit-slider-thumb {
+        appearance: none;
+        width: 44px;
+        height: 44px;
+    }
+    .dial-rail input::-moz-range-thumb { width: 44px; height: 44px; border: 0; }
+    .dial-rail-track {
+        position: absolute;
+        inset: 22px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+        background: linear-gradient(var(--rail-amber) var(--rail-progress), #51454c 0) center / 2px 100% no-repeat;
+    }
+    .dial-rail-track > span {
+        width: 24px;
+        height: 2px;
+        background: linear-gradient(to right, #958890 7px, transparent 7px 17px, #958890 17px);
+    }
+    .dial-rail::before, .dial-rail::after {
+        position: absolute;
+        left: 0;
+        right: 0;
+        color: #bcb2b5;
+        text-align: center;
+        font: 12px monospace;
+        pointer-events: none;
+    }
+    .dial-rail::before { content: "+"; top: -12px; }
+    .dial-rail::after { content: "−"; bottom: -12px; }
+    .dial-rail-number {
+        position: absolute;
+        top: var(--rail-progress);
+        left: 50%;
+        transform: translate(-50%, -50%);
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 4px;
+        width: 34px;
+        height: 46px;
+        border: 2px solid var(--rail-amber);
+        border-radius: 5px;
+        background: #3a3336;
+        color: var(--accent-green);
+        font: 500 14px monospace;
+    }
+    .dial-rail-number::before, .dial-rail-number::after {
+        content: "";
+        width: 16px;
+        height: 2px;
+        border-radius: 2px;
+        background: var(--rail-amber);
+    }
+    .dial-rail input:focus-visible + .dial-rail-track .dial-rail-number {
+        outline: 2px solid white;
+        outline-offset: 2px;
+    }
+    @keyframes dial-rail-enter {
+        from { opacity: 0; transform: translateX(16px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .dial-rail { animation: none; transition: none; }
+    }
+}
 
 @media (max-width: 650px) {
     .dial-trigger, .dial-sound, .dial-row .language-switch { --dial-tint: .14; }
